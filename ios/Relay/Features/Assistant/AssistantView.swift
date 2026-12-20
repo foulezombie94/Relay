@@ -45,22 +45,34 @@ struct AssistantView: View {
     ]
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            chat
-                .offset(x: historyOpen ? 292 : 0)
-                .disabled(historyOpen)
-            if historyOpen {
-                Color.black.opacity(0.18)
-                    .ignoresSafeArea()
-                    .onTapGesture { closeSidebar() }
-                sidebar
-                    .frame(width: 312)
-                    .transition(.move(edge: .leading))
+        GeometryReader { geo in
+            let drawer = min(geo.size.width * 0.84, 340)
+            ZStack(alignment: .leading) {
+                chat
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipShape(RoundedRectangle(cornerRadius: historyOpen ? 28 : 0, style: .continuous))
+                    .offset(x: historyOpen ? drawer : 0)
+                    .disabled(historyOpen)
+                    .overlay {
+                        if historyOpen {
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture { closeSidebar() }
+                        }
+                    }
+                    .shadow(color: .black.opacity(historyOpen ? 0.35 : 0), radius: 18, x: -4)
+                if historyOpen {
+                    sidebar
+                        .frame(width: drawer, height: geo.size.height)
+                        .transition(.move(edge: .leading))
+                }
             }
         }
+        .background((historyOpen ? Color.black : RelayTheme.surface(scheme)).ignoresSafeArea())
         .animation(.easeOut(duration: 0.22), value: historyOpen)
         .toolbar(historyOpen ? .hidden : .automatic, for: .tabBar)
         .toolbar(historyOpen ? .hidden : .automatic, for: .navigationBar)
+        .preferredColorScheme(historyOpen ? .dark : nil)
         .task { await loadHistory() }
         .accessibilityIdentifier("assistant-screen")
     }
@@ -261,54 +273,41 @@ struct AssistantView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Button {
+                sidebarIconButton("magnifyingglass", label: "Rechercher") {
                     sidebarSearching.toggle()
                     if !sidebarSearching { sidebarSearch = "" }
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                        .frame(width: 36, height: 36)
-                        .background(RelayTheme.surfaceSoft(scheme))
-                        .clipShape(Circle())
                 }
-                .accessibilityLabel("Rechercher")
                 Spacer()
-                Button {
+                sidebarIconButton("square.and.pencil", label: "Nouvelle discussion") {
                     closeSidebar()
                     newChat()
-                } label: {
-                    Image(systemName: "square.and.pencil")
-                        .frame(width: 36, height: 36)
                 }
-                .accessibilityLabel("Nouvelle discussion")
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 18)
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
             if sidebarSearching {
-                TextField("Rechercher une discussion", text: $sidebarSearch)
+                TextField("Rechercher", text: $sidebarSearch)
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 14)
-                    .frame(height: 40)
-                    .background(RelayTheme.surfaceSoft(scheme))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
+                    .frame(height: 42)
+                    .background(Color.white.opacity(0.08))
+                    .clipShape(Capsule())
+                    .padding(.horizontal, 18)
+                    .padding(.top, 14)
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
                     sidebarTab("Accueil", icon: "square.grid.2x2", tab: "home")
                     sidebarTab("CRM", icon: "person.2", tab: "crm")
                     sidebarTab("Tâches", icon: "checkmark.square", tab: "tasks")
                     sidebarTab("Ask Relay", icon: "sparkles", tab: "assistant")
                     sidebarTab("Plus", icon: "ellipsis", tab: "more")
-                    Text("Récentes")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(RelayTheme.muted(scheme))
-                        .padding(.horizontal, 18)
-                        .padding(.top, 16)
-                        .padding(.bottom, 6)
                     if filteredConversations.isEmpty {
                         Text("Aucune discussion")
-                            .foregroundStyle(RelayTheme.muted(scheme))
-                            .padding(.horizontal, 18)
+                            .font(.body)
+                            .foregroundStyle(Color.white.opacity(0.45))
+                            .padding(.horizontal, 20)
+                            .padding(.top, 22)
                     }
                     ForEach(filteredConversations) { conversation in
                         Button {
@@ -316,52 +315,61 @@ struct AssistantView: View {
                             Task { await openConversation(conversation.id) }
                         } label: {
                             Text(conversation.title ?? "Discussion")
+                                .font(.body)
                                 .lineLimit(1)
-                                .foregroundStyle(RelayTheme.ink(scheme))
+                                .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 18)
-                                .padding(.vertical, 11)
+                                .padding(.horizontal, 20)
+                                .padding(.vertical, 13)
                         }
                     }
                 }
-                .padding(.top, 12)
+                .padding(.top, 18)
+                .padding(.bottom, 12)
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Text(accountInitial)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 40, height: 40)
                     .background(RelayTheme.accent)
                     .clipShape(Circle())
-                Button {
+                sidebarIconButton("gearshape", label: "Paramètres") {
                     closeSidebar()
                     NotificationCenter.default.post(name: .relaySelectTab, object: "more")
-                } label: {
-                    Image(systemName: "gearshape")
-                        .frame(width: 36, height: 36)
-                        .background(RelayTheme.surfaceSoft(scheme))
-                        .clipShape(Circle())
                 }
-                .accessibilityLabel("Paramètres")
                 Spacer()
                 Button {
                     closeSidebar()
                     newChat()
                 } label: {
                     Label("Ask Relay", systemImage: "square.and.pencil")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 14)
-                        .frame(height: 40)
-                        .background(RelayTheme.ink(scheme))
-                        .foregroundStyle(RelayTheme.surface(scheme))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 16)
+                        .frame(height: 44)
+                        .background(Color.white)
                         .clipShape(Capsule())
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
         }
-        .background(RelayTheme.surface(scheme).ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
         .accessibilityIdentifier("ask-sidebar")
+    }
+
+    private func sidebarIconButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.body.weight(.medium))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(Color.white.opacity(0.08))
+                .clipShape(Circle())
+        }
+        .accessibilityLabel(label)
     }
 
     private func sidebarTab(_ title: String, icon: String, tab: String) -> some View {
@@ -369,12 +377,17 @@ struct AssistantView: View {
             closeSidebar()
             NotificationCenter.default.post(name: .relaySelectTab, object: tab)
         } label: {
-            Label(title, systemImage: icon)
-                .font(.body)
-                .foregroundStyle(RelayTheme.ink(scheme))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 11)
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.body)
+                    .frame(width: 24)
+                Text(title)
+                    .font(.body)
+                Spacer()
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 13)
         }
     }
 
