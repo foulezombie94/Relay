@@ -111,6 +111,49 @@ struct AskAccountPopup: View {
     }
 }
 
+struct AskProfileAvatarButton: View {
+    let initial: String
+    var action: () -> Void
+    private let blue = Color(red: 35 / 255, green: 85 / 255, blue: 150 / 255)
+
+    var body: some View {
+        Button(action: action) {
+            Text(initial)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(blue, in: Circle())
+                .padding(2.5)
+                .modifier(AskLiquidGlassAvatarRim())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Compte")
+    }
+}
+
+private struct AskLiquidGlassAvatarRim: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect(.regular.tint(Color.black.opacity(0.35)).interactive(), in: Circle())
+        } else {
+            content
+                .background(Circle().fill(Color.white.opacity(0.14)))
+                .overlay {
+                    Circle()
+                        .stroke(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.5), Color.white.opacity(0.12)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
+                        )
+                }
+        }
+    }
+}
+
 private struct AskLiquidGlassPopup: ViewModifier {
     private let shape = RoundedRectangle(cornerRadius: 40, style: .continuous)
 

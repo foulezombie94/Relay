@@ -369,17 +369,9 @@ struct AssistantView: View {
                 .padding(.bottom, 16)
             }
             HStack(spacing: 12) {
-                Button {
+                AskProfileAvatarButton(initial: accountInitial) {
                     accountMenuOpen.toggle()
-                } label: {
-                    Text(accountInitial)
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 46, height: 46)
-                        .background(RelayTheme.accent)
-                        .clipShape(Circle())
                 }
-                .accessibilityLabel("Compte")
                 Spacer()
                 Button {
                     closeSidebar()
