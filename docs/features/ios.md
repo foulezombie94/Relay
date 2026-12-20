@@ -8,6 +8,8 @@ Le web conserve les cookies. L’iPhone envoie `Authorization: Bearer <access_to
 
 La clé embarquée est la clé publishable déjà exposée par le client web. Aucune clé secrète serveur n’est dans l’app.
 
+L’écran de connexion iOS reprend les textes du web (`Heureux de vous retrouver`) avec un formulaire groupé, l’AutoFill du trousseau, l’affichage du mot de passe et le même accent `#2783de`.
+
 ## Lancer
 
 ```sh
