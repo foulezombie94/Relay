@@ -23,7 +23,6 @@ export async function POST(request: NextRequest, { params }: P) {
     databaseError(error);
     if (!w) throw new ApiError("Automatisation inaccessible.", 404);
     const records: CrmRecord[] = [];
-    let scanned = 0;
     for (let page = 0; page < 10; page++) {
       let query = client
         .from("records")
@@ -55,7 +54,6 @@ export async function POST(request: NextRequest, { params }: P) {
         .order("id")
         .range(page * 500, page * 500 + 499);
       databaseError(readError);
-      scanned += (data ?? []).length;
       const eligible = simulate(w as Workflow, (data ?? []) as CrmRecord[]).records;
       const eligibleIds = new Set(eligible.map((row) => row.id));
       records.push(...((data ?? []) as CrmRecord[]).filter((row) => eligibleIds.has(row.id)));

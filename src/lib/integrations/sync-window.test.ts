@@ -1,4 +1,4 @@
-import { expect, it, vi, afterEach } from "vitest";
+import { expect, it } from "vitest";
 import { syncWindow, graphPage } from "./sync-window";
 it("resumes the exact provider page and fixed window after a failure", () => {
   expect(
