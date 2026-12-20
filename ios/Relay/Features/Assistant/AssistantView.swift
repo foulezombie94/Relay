@@ -385,14 +385,14 @@ struct AssistantView: View {
                     closeSidebar()
                     newChat()
                 } label: {
-                    Label("Ask Relay", systemImage: "square.and.pencil")
-                        .font(.system(size: 18, weight: .semibold))
+                    Label("Chat", systemImage: "square.and.pencil")
+                        .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.black)
-                        .padding(.horizontal, 18)
-                        .frame(height: 48)
+                        .frame(width: 178, height: 54)
                         .background(Color.white)
                         .clipShape(Capsule())
                 }
+                .accessibilityLabel("Chat")
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
