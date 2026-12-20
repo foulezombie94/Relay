@@ -10,6 +10,8 @@ La clé embarquée est la clé publishable déjà exposée par le client web. Au
 
 L’écran de connexion iOS reprend les textes du web (`Heureux de vous retrouver`) avec un formulaire groupé, l’AutoFill du trousseau, l’affichage du mot de passe et le même accent `#2783de`.
 
+Ask Relay suit la conversation web : accueil `Que faisons-nous avancer aujourd’hui ?`, suggestions, historique, bulles, et activité Réflexion / Recherche / Analyse / Rédaction alimentée par les événements `step` du flux NDJSON.
+
 ## Lancer
 
 ```sh

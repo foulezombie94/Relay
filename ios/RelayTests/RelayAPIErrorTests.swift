@@ -32,4 +32,17 @@ final class RelayAPIErrorTests: XCTestCase {
         XCTAssertEqual(event.type, "text")
         XCTAssertEqual(event.text, "Bonjour")
     }
+
+    func testAssistantStepEventDecoding() throws {
+        let json = #"{"type":"step","step":{"id":"tool-1","label":"Lecture des fiches","status":"running","detail":"Personnes"}}"#.data(using: .utf8)!
+        let event = try JSONDecoder().decode(AssistantEvent.self, from: json)
+        XCTAssertEqual(event.step?.label, "Lecture des fiches")
+        XCTAssertEqual(event.step?.status, "running")
+    }
+
+    func testAssistantHistoryUsesConversationsKey() throws {
+        let json = #"{"configured":true,"model":"relay","conversations":[{"id":"c1","title":"Pipeline"}]}"#.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(AssistantListResponse.self, from: json)
+        XCTAssertEqual(decoded.items.first?.title, "Pipeline")
+    }
 }

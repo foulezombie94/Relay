@@ -198,8 +198,46 @@ struct AssistantConversationSummary: Codable, Hashable, Identifiable, Sendable {
 
 struct AssistantListResponse: Codable, Sendable {
     var data: [AssistantConversationSummary]?
+    var conversations: [AssistantConversationSummary]?
     var configured: Bool?
     var model: String?
+
+    var items: [AssistantConversationSummary] { conversations ?? data ?? [] }
+}
+
+struct AssistantStep: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var label: String
+    var detail: String?
+    var status: String
+    var elapsed_ms: Double?
+}
+
+struct AssistantSource: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var type: String?
+    var label: String?
+}
+
+struct AssistantHistoryMessage: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var role: String
+    var content: String?
+    var answer: String?
+    var state: String?
+    var steps: [AssistantStep]?
+    var sources: [AssistantSource]?
+    var elapsed_ms: Double?
+}
+
+struct AssistantConversationBody: Codable, Sendable {
+    var id: String
+    var title: String?
+    var messages: [AssistantHistoryMessage]?
+}
+
+struct AssistantConversationDetail: Codable, Sendable {
+    var data: AssistantConversationBody
 }
 
 struct AssistantEvent: Codable, Sendable {
@@ -208,6 +246,8 @@ struct AssistantEvent: Codable, Sendable {
     var error: String?
     var id: String?
     var title: String?
+    var step: AssistantStep?
+    var message: AssistantHistoryMessage?
 }
 
 struct SkillSummary: Codable, Hashable, Identifiable, Sendable {
