@@ -4,7 +4,7 @@ struct SearchView: View {
     let workspace: Workspace
     @EnvironmentObject private var deps: AppDependencies
     @State private var query = ""
-    @State private var resultText = ""
+    @State private var hits: [(String, SearchHit)] = []
     @State private var error: String?
     @State private var task: Task<Void, Never>?
 
@@ -21,12 +21,12 @@ struct SearchView: View {
                     }
                 }
             if let error { Text(error).foregroundStyle(RelayTheme.danger).padding() }
-            ScrollView {
-                Text(resultText.isEmpty ? "Saisissez au moins 2 caractères." : resultText)
-                    .font(.footnote)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-                    .textSelection(.enabled)
+            if hits.isEmpty {
+                RelayEmptyState(title: "Recherche", detail: "Saisissez au moins 2 caractères.")
+            } else {
+                List(hits, id: \.1.id) { group, hit in
+                    RelayListRow(title: hit.headline, subtitle: group)
+                }
             }
         }
         .relayScreen()
@@ -35,12 +35,13 @@ struct SearchView: View {
 
     private func search(_ value: String) async {
         let term = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard term.count >= 2 else { resultText = ""; return }
+        guard term.count >= 2 else { hits = []; return }
         do {
             let response = try await deps.api.search(workspace: workspace.id, q: term)
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            resultText = String(data: try encoder.encode(response), encoding: .utf8) ?? ""
+            let groups = response.data ?? response.results ?? []
+            hits = groups.flatMap { group in
+                (group.data ?? []).map { (group.resource ?? "Résultat", $0) }
+            }
             error = nil
         } catch {
             self.error = error.localizedDescription

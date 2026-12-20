@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, checkOrigin, databaseError, fail, jsonBody } from "@/lib/api/context";
-import { db } from "@/lib/supabase/server";
+import { db, verifiedUser } from "@/lib/supabase/server";
 import { assertAuthAvailable } from "@/lib/supabase/session";
 import { secondFactorPending } from "@/lib/supabase/mfa";
 import { onboardingWorkspace } from "@/lib/domain/onboarding";
@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     const {
       data: { user },
       error: authError,
-    } = await client.auth.getUser();
+    } = await verifiedUser(client);
     assertAuthAvailable(authError);
     if (authError || !user) throw new ApiError("Connexion requise.", 401);
     if (await secondFactorPending(client, user))

@@ -132,7 +132,9 @@ actor RelayAPIClient {
         var request = URLRequest(url: components.url!)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("Bearer \(try await tokenProvider())", forHTTPHeaderField: "Authorization")
+        let token = try await tokenProvider()
+        guard !token.isEmpty else { throw RelayAPIError.unauthorized }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request
     }
 

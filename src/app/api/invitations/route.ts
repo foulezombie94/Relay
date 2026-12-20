@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secondFactorPending } from "@/lib/supabase/mfa";
 import { z } from "zod";
-import { db } from "@/lib/supabase/server";
+import { db, verifiedUser } from "@/lib/supabase/server";
 import { ApiError, checkOrigin, fail } from "@/lib/api/context";
 
 const cookie = "relay_team_invite";
@@ -27,7 +27,7 @@ async function session() {
   const {
     data: { user },
     error,
-  } = await client.auth.getUser();
+  } = await verifiedUser(client);
   if (error || !user) throw new ApiError("Connectez-vous avec l’adresse invitée.", 401);
   if (await secondFactorPending(client, user))
     throw new ApiError("Confirmez votre code de double authentification.", 401, "mfa_required");

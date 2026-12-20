@@ -3,7 +3,7 @@ import { secondFactorPending } from "@/lib/supabase/mfa";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { db } from "@/lib/supabase/server";
+import { db, verifiedUser } from "@/lib/supabase/server";
 import { assertAuthAvailable } from "@/lib/supabase/session";
 import { ApiError, databaseError } from "./context";
 import { workflowBody } from "./workflow-body";
@@ -42,7 +42,7 @@ export async function portalSession() {
   const {
     data: { user },
     error,
-  } = await client.auth.getUser();
+  } = await verifiedUser(client);
   assertAuthAvailable(error);
   if (!user || error) throw new ApiError("Connectez-vous avec l’adresse invitée.", 401);
   if (await secondFactorPending(client, user))

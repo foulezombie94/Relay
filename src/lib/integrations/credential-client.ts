@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/context";
 import { assertAuthAvailable } from "@/lib/supabase/session";
 import { adminDb } from "@/lib/supabase/admin";
+import { verifiedUser } from "@/lib/supabase/server";
 
 const operations = new Set([
   "integration_get",
@@ -23,7 +24,7 @@ export async function credentialClient(client: SupabaseClient): Promise<Supabase
   const {
     data: { user },
     error,
-  } = await client.auth.getUser();
+  } = await verifiedUser(client);
   assertAuthAvailable(error);
   if (error || !user) throw new ApiError("Connexion requise.", 401);
   if (await secondFactorPending(client, user))

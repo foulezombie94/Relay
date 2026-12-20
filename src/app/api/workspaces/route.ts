@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/supabase/server";
+import { db, verifiedUser } from "@/lib/supabase/server";
 import {
   ApiError,
   checkOrigin,
@@ -18,7 +18,7 @@ export async function GET() {
     const {
       data: { user },
       error: authError,
-    } = await client.auth.getUser();
+    } = await verifiedUser(client);
     assertAuthAvailable(authError);
     if (authError || !user) throw new ApiError("Connexion requise.", 401);
     if (await secondFactorPending(client, user))
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     const {
       data: { user },
       error: authError,
-    } = await client.auth.getUser();
+    } = await verifiedUser(client);
     assertAuthAvailable(authError);
     if (authError || !user) throw new ApiError("Connexion requise.", 401);
     const { data, error } = await client.rpc("create_workspace", { label: name });

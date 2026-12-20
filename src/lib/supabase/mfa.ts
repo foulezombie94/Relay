@@ -33,17 +33,17 @@ export async function secondFactorPending(client: SupabaseClient, user: User) {
     data: { session },
   } = await client.auth.getSession();
   if (session?.user?.id === user.id) return tokenClaim(session.access_token, "aal") !== "aal2";
-  // Cookie-less native clients have no stored session; getUser() already validated the JWT.
-  const bearer = await nativeBearerFromRequest();
+  // Cookie-less native clients have no stored session; getUser(token) already validated the JWT.
+  const bearer = await presentedBearerFromRequest();
   if (!bearer) return true;
   return tokenClaim(bearer, "aal") !== "aal2";
 }
 
-async function nativeBearerFromRequest() {
+async function presentedBearerFromRequest() {
   try {
     const { headers } = await import("next/headers");
-    const { nativeUserBearer } = await import("./native-bearer");
-    return nativeUserBearer((await headers()).get("authorization"));
+    const { presentedBearer } = await import("./native-bearer");
+    return presentedBearer((await headers()).get("authorization"));
   } catch {
     return undefined;
   }

@@ -1,6 +1,6 @@
 import "server-only";
 import { ZodError } from "zod";
-import { db } from "@/lib/supabase/server";
+import { db, verifiedUser } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@/lib/domain/types";
 import { after } from "next/server";
@@ -48,7 +48,7 @@ export async function context(workspaceId: string, write = false) {
   const {
     data: { user },
     error,
-  } = await client.auth.getUser();
+  } = await verifiedUser(client);
   assertAuthAvailable(error);
   if (error || !user) throw new ApiError("Connectez-vous pour continuer.", 401);
   if (await secondFactorPending(client, user))

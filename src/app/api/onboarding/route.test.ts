@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({ getUser: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({
   db: async () => ({ auth: { getUser: mocks.getUser }, rpc: mocks.rpc }),
+  verifiedUser: async (client: { auth: { getUser: typeof mocks.getUser } }) =>
+    client.auth.getUser(),
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
 vi.mock("@/lib/observability/logger", () => ({ logEvent: vi.fn() }));

@@ -43,8 +43,12 @@ struct MoreView: View {
             SearchView(workspace: workspace)
         case .settings:
             SettingsView(workspace: workspace)
-        case .quality, .skills, .trash, .integrations, .reports, .portals:
-            BackendJSONView(workspace: workspace, destination: destination)
+        case .reports:
+            DashboardView(workspace: workspace)
+        case .documents:
+            ResourceListView(workspace: workspace, destination: .documents)
+        case .quality, .skills, .trash, .integrations, .portals:
+            ResourceFallbackView(workspace: workspace, destination: destination)
         default:
             ResourceListView(workspace: workspace, destination: destination)
         }
@@ -66,6 +70,53 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
         }
         .relayNavigationBar("Paramètres")
+    }
+}
+
+struct ResourceFallbackView: View {
+    let workspace: Workspace
+    let destination: RelayDestination
+    @EnvironmentObject private var deps: AppDependencies
+    @State private var rows: [ResourceRow] = []
+    @State private var error: String?
+
+    var body: some View {
+        Group {
+            if let error { RelayErrorState(message: error) { Task { await load() } } }
+            else if rows.isEmpty { RelayEmptyState(title: destination.title, detail: "Aucun élément visible pour ce compte.") }
+            else {
+                List(rows) { row in
+                    RelayListRow(title: row.headline, subtitle: row.status, trailing: row.due_date)
+                }
+            }
+        }
+        .relayNavigationBar(destination.title)
+        .task { await load() }
+    }
+
+    private func load() async {
+        let resource: String? = {
+            switch destination {
+            case .integrations: return "integrations"
+            case .portals: return "portals"
+            case .trash: return "records"
+            default: return destination.resource
+            }
+        }()
+        guard let resource else {
+            error = "Cette section n’a pas encore de liste mobile."
+            return
+        }
+        do {
+            let page: PageResponse<ResourceRow> = try await deps.api.list(
+                workspace: workspace.id,
+                resource: resource,
+                query: destination == .trash ? ["archived": "true"] : [:]
+            )
+            rows = page.data
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 }
 
