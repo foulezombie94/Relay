@@ -19,9 +19,11 @@ private struct AskStarter: Identifiable {
 
 struct AssistantView: View {
     let workspace: Workspace
+    var onSwitchWorkspace: () -> Void = {}
     @EnvironmentObject private var deps: AppDependencies
     @EnvironmentObject private var auth: AuthService
     @Environment(\.colorScheme) private var scheme
+    @AppStorage("relay.appearance") private var appearance = "system"
     @State private var conversations: [AssistantConversationSummary] = []
     @State private var conversationId: String?
     @State private var turns: [ChatTurn] = []
@@ -31,6 +33,8 @@ struct AssistantView: View {
     @State private var historyOpen = false
     @State private var sidebarSearch = ""
     @State private var sidebarSearching = false
+    @State private var accountMenuOpen = false
+    @State private var settingsOpen = false
     @State private var expandedSteps: Set<String> = []
     @State private var startedAt: Date?
     @State private var sendTask: Task<Void, Never>?
@@ -66,13 +70,47 @@ struct AssistantView: View {
                         .frame(width: drawer, height: geo.size.height)
                         .transition(.move(edge: .leading))
                 }
+                if accountMenuOpen {
+                    Color.black.opacity(0.28)
+                        .ignoresSafeArea()
+                        .onTapGesture { accountMenuOpen = false }
+                    VStack {
+                        Spacer()
+                        AskAccountPopup(
+                            initial: accountInitial,
+                            name: accountName,
+                            email: accountEmail,
+                            onSettings: {
+                                accountMenuOpen = false
+                                settingsOpen = true
+                            },
+                            onAddAccount: {
+                                accountMenuOpen = false
+                                Task { await auth.signOut() }
+                            },
+                            onSignOut: {
+                                accountMenuOpen = false
+                                Task { await auth.signOut() }
+                            }
+                        )
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 78)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottomLeading)))
+                }
             }
         }
-        .background((historyOpen ? Color.black : RelayTheme.surface(scheme)).ignoresSafeArea())
+        .background((historyOpen || settingsOpen ? Color.black : RelayTheme.surface(scheme)).ignoresSafeArea())
         .animation(.easeOut(duration: 0.22), value: historyOpen)
-        .toolbar(historyOpen ? .hidden : .automatic, for: .tabBar)
-        .toolbar(historyOpen ? .hidden : .automatic, for: .navigationBar)
-        .preferredColorScheme(historyOpen ? .dark : nil)
+        .animation(.spring(response: 0.32, dampingFraction: 0.86), value: accountMenuOpen)
+        .toolbar(historyOpen || settingsOpen ? .hidden : .automatic, for: .tabBar)
+        .toolbar(historyOpen || settingsOpen ? .hidden : .automatic, for: .navigationBar)
+        .preferredColorScheme(historyOpen || settingsOpen ? .dark : preferredAppearance)
+        .fullScreenCover(isPresented: $settingsOpen) {
+            AskSettingsSheet(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace) {
+                settingsOpen = false
+            }
+        }
         .task { await loadHistory() }
         .accessibilityIdentifier("assistant-screen")
     }
@@ -328,16 +366,17 @@ struct AssistantView: View {
                 .padding(.bottom, 12)
             }
             HStack(spacing: 12) {
-                Text(accountInitial)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(RelayTheme.accent)
-                    .clipShape(Circle())
-                sidebarIconButton("gearshape", label: "Paramètres") {
-                    closeSidebar()
-                    NotificationCenter.default.post(name: .relaySelectTab, object: "more")
+                Button {
+                    accountMenuOpen.toggle()
+                } label: {
+                    Text(accountInitial)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(RelayTheme.accent)
+                        .clipShape(Circle())
                 }
+                .accessibilityLabel("Compte")
                 Spacer()
                 Button {
                     closeSidebar()
@@ -397,15 +436,31 @@ struct AssistantView: View {
         return conversations.filter { ($0.title ?? "").localizedCaseInsensitiveContains(query) }
     }
 
+    private var accountEmail: String {
+        AskAccount.email(auth.session)
+    }
+
+    private var accountName: String {
+        AskAccount.displayName(auth.session, fallback: workspace.name)
+    }
+
     private var accountInitial: String {
-        let email = auth.session?.user.email ?? workspace.name
-        return String(email.prefix(1)).uppercased()
+        AskAccount.initial(auth.session, fallback: workspace.name)
+    }
+
+    private var preferredAppearance: ColorScheme? {
+        switch appearance {
+        case "light": .light
+        case "dark": .dark
+        default: nil
+        }
     }
 
     private func closeSidebar() {
         historyOpen = false
         sidebarSearching = false
         sidebarSearch = ""
+        accountMenuOpen = false
     }
 
     private var canSend: Bool {

@@ -18,7 +18,7 @@ struct MainTabView: View {
             NavigationStack { ResourceListView(workspace: workspace, destination: .tasks) }
                 .tabItem { Label("Tâches", systemImage: "checkmark.square") }
                 .tag(Tab.tasks)
-            NavigationStack { AssistantView(workspace: workspace) }
+            NavigationStack { AssistantView(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace) }
                 .tabItem { Label("Ask Relay", systemImage: "sparkles") }
                 .tag(Tab.assistant)
             NavigationStack { MoreView(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace) }

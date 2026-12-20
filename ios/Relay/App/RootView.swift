@@ -8,6 +8,7 @@ struct RootView: View {
     @State private var selected: Workspace?
     @State private var loading = true
     @State private var error: String?
+    @AppStorage("relay.appearance") private var appearance = "system"
 
     var body: some View {
         Group {
@@ -27,6 +28,7 @@ struct RootView: View {
                 WorkspacePickerView(workspaces: workspaces, blocked: blocked) { selected = $0 }
             }
         }
+        .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
         .task { await bootstrap() }
         .onChange(of: auth.session?.accessToken) { _, _ in
             Task { await bootstrap() }
