@@ -33,6 +33,8 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSFaceIDUsageDescription: Relay utilise Face ID pour protéger votre session.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Relay utilise le micro pour dicter un message à Ask Relay.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Relay utilise la reconnaissance vocale pour écrire votre message.
         GENERATE_INFOPLIST_FILE: YES
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: 1.0.0

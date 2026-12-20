@@ -1,7 +1,17 @@
 import SwiftUI
 
 enum RelayTheme {
-    static let accent = Color(red: 0x27 / 255, green: 0x83 / 255, blue: 0xDE / 255)
+    static var accent: Color {
+        switch UserDefaults.standard.string(forKey: "relay.accent") ?? "blue" {
+        case "cyan": Color(red: 0x08 / 255, green: 0xA9 / 255, blue: 0xCC / 255)
+        case "amber": Color(red: 0xD9 / 255, green: 0x92 / 255, blue: 0x08 / 255)
+        case "orange": Color(red: 0xED / 255, green: 0x76 / 255, blue: 0x25 / 255)
+        case "pink": Color(red: 0xE8 / 255, green: 0x46 / 255, blue: 0x94 / 255)
+        case "violet": Color(red: 0x94 / 255, green: 0x60 / 255, blue: 0xF9 / 255)
+        case "green": Color(red: 0x12 / 255, green: 0xA8 / 255, blue: 0x75 / 255)
+        default: Color(red: 0x27 / 255, green: 0x83 / 255, blue: 0xDE / 255)
+        }
+    }
     static let danger = Color(red: 0xC4 / 255, green: 0x55 / 255, blue: 0x4D / 255)
     static let delivery = Color(red: 0x20 / 255, green: 0x2D / 255, blue: 0x48 / 255)
 

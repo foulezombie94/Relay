@@ -176,7 +176,8 @@ private struct AskLiquidGlassPopup: ViewModifier {
 }
 
 private enum AskSettingsPage: String, Hashable, Identifiable {
-    case account, appearance, notifications, team, workspace, skills, integrations, workflows, quality, trash, portals, search
+    case profile, appearance, mail, meetings, security, notifications, assistant
+    case general, team, data, usage, billing, integrations, developers, activity
 
     var id: String { rawValue }
 }
@@ -278,7 +279,7 @@ struct AskSettingsSheet: View {
     }
 
     private var profileCard: some View {
-        Button { path.append(.account) } label: {
+        Button { path.append(.profile) } label: {
             HStack(spacing: 14) {
                 Text(AskAccount.initial(auth.session, fallback: workspace.name))
                     .font(.title2.weight(.semibold))
@@ -331,25 +332,24 @@ struct AskSettingsSheet: View {
 
     private var sections: [(title: String, items: [AskSettingsItem])] {
         [
-            ("Espace", [
-                .init(title: "Espace", icon: "building.2", value: workspace.name, page: .workspace),
-                .init(title: "Équipe", icon: "person.2", value: nil, page: .team),
-            ]),
-            ("Application", [
+            ("Personnel", [
+                .init(title: "Profil", icon: "person", value: nil, page: .profile),
                 .init(title: "Apparence", icon: "circle.lefthalf.filled", value: appearanceLabel, page: .appearance),
+                .init(title: "Emails et calendriers", icon: "envelope", value: nil, page: .mail),
+                .init(title: "Intelligence des réunions", icon: "video", value: nil, page: .meetings),
+                .init(title: "Sécurité", icon: "lock.shield", value: nil, page: .security),
                 .init(title: "Notifications", icon: "bell", value: nil, page: .notifications),
+                .init(title: "Ask Relay", icon: "sparkles", value: nil, page: .assistant),
             ]),
-            ("Relay", [
-                .init(title: "Skills", icon: "sparkles", value: nil, page: .skills),
+            ("Espace de travail", [
+                .init(title: "Général", icon: "building.2", value: workspace.name, page: .general),
+                .init(title: "Membres et accès", icon: "person.2", value: nil, page: .team),
+                .init(title: "Objets et champs", icon: "cylinder", value: nil, page: .data),
+                .init(title: "Utilisation Ask Relay", icon: "gauge", value: nil, page: .usage),
+                .init(title: "Facturation", icon: "creditcard", value: nil, page: .billing),
                 .init(title: "Intégrations", icon: "link", value: nil, page: .integrations),
-                .init(title: "Automatisations", icon: "bolt", value: nil, page: .workflows),
-                .init(title: "Qualité des données", icon: "checkmark.seal", value: nil, page: .quality),
-                .init(title: "Portails", icon: "rectangle.portrait.on.rectangle.portrait", value: nil, page: .portals),
-                .init(title: "Corbeille", icon: "trash", value: nil, page: .trash),
-            ]),
-            ("Données", [
-                .init(title: "Recherche", icon: "magnifyingglass", value: nil, page: .search),
-                .init(title: "Paramètres de l’espace", icon: "slider.horizontal.3", value: nil, page: .workspace),
+                .init(title: "Développeurs", icon: "chevron.left.forwardslash.chevron.right", value: nil, page: .developers),
+                .init(title: "Historique d’activité", icon: "clock", value: nil, page: .activity),
             ]),
         ]
     }
@@ -420,30 +420,36 @@ struct AskSettingsSheet: View {
     @ViewBuilder
     private func destination(_ page: AskSettingsPage) -> some View {
         switch page {
-        case .account:
-            accountPage
+        case .profile:
+            AskProfileSettingsPage(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace)
         case .appearance:
-            appearancePage
+            AskAppearanceSettingsPage()
+        case .mail:
+            AskMailSettingsPage(workspace: workspace)
+        case .meetings:
+            AskMeetingSettingsPage(workspace: workspace)
+        case .security:
+            AskSecuritySettingsPage(workspace: workspace)
         case .notifications:
-            NotificationsView(workspace: workspace)
+            AskNotificationsSettingsPage(workspace: workspace)
+        case .assistant:
+            AskAssistantSettingsPage(workspace: workspace)
+        case .general:
+            AskGeneralSettingsPage(workspace: workspace)
         case .team:
-            TeamView(workspace: workspace)
-        case .workspace:
-            SettingsView(workspace: workspace)
-        case .skills:
-            SkillsView(workspace: workspace)
+            AskTeamSettingsPage(workspace: workspace)
+        case .data:
+            AskDataSettingsPage(workspace: workspace)
+        case .usage:
+            AskUsageSettingsPage(workspace: workspace)
+        case .billing:
+            AskBillingSettingsPage(workspace: workspace)
         case .integrations:
-            IntegrationsView(workspace: workspace)
-        case .workflows:
-            WorkflowsView(workspace: workspace)
-        case .quality:
-            QualityView(workspace: workspace)
-        case .trash:
-            TrashView(workspace: workspace)
-        case .portals:
-            PortalsView(workspace: workspace)
-        case .search:
-            SearchView(workspace: workspace)
+            AskIntegrationsSettingsPage(workspace: workspace)
+        case .developers:
+            AskDeveloperSettingsPage(workspace: workspace)
+        case .activity:
+            AskActivitySettingsPage(workspace: workspace)
         }
     }
 

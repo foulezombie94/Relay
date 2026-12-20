@@ -66,6 +66,9 @@ struct Workspace: Codable, Hashable, Identifiable, Sendable {
     var locale: String?
     var role: String
     var require_mfa: Bool?
+    var track_email_opens: Bool?
+    var track_email_clicks: Bool?
+    var capture_excluded_domains: [String]?
 }
 
 struct WorkspaceListResponse: Codable, Sendable {

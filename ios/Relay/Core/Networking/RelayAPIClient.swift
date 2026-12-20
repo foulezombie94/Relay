@@ -137,6 +137,41 @@ actor RelayAPIClient {
         }
     }
 
+    func json(
+        _ path: String,
+        method: String = "GET",
+        query: [URLQueryItem] = [],
+        body: [String: JSONValue]? = nil,
+        origin: Bool = false
+    ) async throws -> JSONValue {
+        var request = try await authorizedRequest(path: path, method: method, query: query)
+        if origin {
+            request.setValue(baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")), forHTTPHeaderField: "Origin")
+        }
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(body)
+        }
+        return try await perform(request)
+    }
+
+    func oauthStart(workspace: String, provider: String) async throws -> (url: URL, cookies: [HTTPCookie]) {
+        var request = try await authorizedRequest(path: "/api/\(workspace)/oauth/\(provider)", method: "POST")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")), forHTTPHeaderField: "Origin")
+        request.httpBody = Data("{}".utf8)
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw RelayAPIError.network }
+        if http.statusCode >= 400 {
+            let body = try? JSONDecoder().decode(APIErrorBody.self, from: data)
+            throw RelayAPIError.from(status: http.statusCode, body: body)
+        }
+        let payload = try JSONDecoder().decode(JSONValue.self, from: data)
+        guard let raw = payload["url"]?.stringValue, let url = URL(string: raw) else { throw RelayAPIError.decoding }
+        let cookies = HTTPCookie.cookies(withResponseHeaderFields: http.allHeaderFields as? [String: String] ?? [:], for: http.url ?? baseURL)
+        return (url, cookies)
+    }
+
     private func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
         try await send(path: path, method: "GET", query: query)
     }

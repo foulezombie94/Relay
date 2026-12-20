@@ -11,12 +11,6 @@ private struct ChatTurn: Identifiable, Equatable {
     var failed: Bool
 }
 
-private struct AskStarter: Identifiable {
-    var id: String { label }
-    var label: String
-    var prompt: String
-}
-
 struct AssistantView: View {
     let workspace: Workspace
     var onSwitchWorkspace: () -> Void = {}
@@ -35,18 +29,19 @@ struct AssistantView: View {
     @State private var sidebarSearching = false
     @State private var accountMenuOpen = false
     @State private var settingsOpen = false
+    @State private var bots: [AskBot] = []
+    @State private var activeBotId: String?
+    @State private var createBotOpen = false
+    @State private var editingBot = false
     @State private var expandedSteps: Set<String> = []
     @State private var startedAt: Date?
     @State private var sendTask: Task<Void, Never>?
     @State private var copied = false
+    @State private var dictation = AskDictation()
+    @State private var dictating = false
+    @State private var dictationBase = ""
+    @State private var dictationError: String?
     @FocusState private var composerFocused: Bool
-
-    private let starters: [AskStarter] = [
-        .init(label: "Préparer un rendez-vous", prompt: "Prépare mon prochain rendez-vous à partir des notes, réunions et engagements accessibles. Donne le contexte, les questions à poser et les points à vérifier. Cite les sources et reste en lecture seule."),
-        .init(label: "Faire le point client", prompt: "Aide-moi à faire le point sur un client : informations documentées, échanges récents, engagements et prochaines étapes à envisager. Cite les sources et reste en lecture seule."),
-        .init(label: "Analyser mon pipeline", prompt: "Analyse mon pipeline commercial accessible : opportunités, étapes, échéances et points de vigilance. Cite les sources, sépare les devises, indique les limites des données et reste en lecture seule."),
-        .init(label: "Résumer mes échanges", prompt: "Résume mes échanges récents accessibles, les décisions et les engagements à vérifier. Cite les sources, précise les incertitudes et reste en lecture seule."),
-    ]
 
     var body: some View {
         GeometryReader { geo in
@@ -110,6 +105,7 @@ struct AssistantView: View {
         .onAppear { publishTabBarHidden() }
         .onChange(of: historyOpen) { _, _ in publishTabBarHidden() }
         .onChange(of: settingsOpen) { _, _ in publishTabBarHidden() }
+        .onChange(of: composerFocused) { _, _ in publishTabBarHidden() }
         .onDisappear {
             NotificationCenter.default.post(name: .relayTabBarHidden, object: false)
         }
@@ -119,7 +115,22 @@ struct AssistantView: View {
                 settingsOpen = false
             }
         }
-        .task { await loadHistory() }
+        .fullScreenCover(isPresented: $createBotOpen) {
+            AskCreateBotSheet(
+                existing: editingBot ? activeBot : nil,
+                onCancel: {
+                    createBotOpen = false
+                    editingBot = false
+                },
+                onSave: { name, shape, color in
+                    saveBot(name: name, shape: shape, color: color)
+                }
+            )
+        }
+        .task {
+            bots = AskBotStore.load(workspace: workspace.id)
+            await loadHistory()
+        }
         .accessibilityIdentifier("assistant-screen")
     }
 
@@ -151,23 +162,55 @@ struct AssistantView: View {
                     }
                 }
                 composer
-                if turns.isEmpty && input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    starterRow
-                }
             }
         }
-        .padding(.bottom, historyOpen || settingsOpen ? 0 : 54)
+        .padding(.bottom, historyOpen || settingsOpen || composerFocused ? 0 : 28)
         .background(RelayTheme.surface(scheme).ignoresSafeArea())
-        .relayNavigationBar("Ask Relay")
+        .relayNavigationBar(activeBot == nil ? "Ask Relay" : "")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { historyOpen = true } label: { Image(systemName: "line.3.horizontal") }
+                Button {
+                    composerFocused = false
+                    historyOpen = true
+                } label: { Image(systemName: "line.3.horizontal") }
                     .accessibilityLabel("Sidebar")
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(action: newChat) { Image(systemName: "square.and.pencil") }
-                    .accessibilityLabel("Nouvelle discussion")
-                    .disabled(busy)
+            if let activeBot {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .principal) {
+                        botHeader(activeBot)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .principal) {
+                        botHeader(activeBot)
+                    }
+                }
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(action: startAskRelayChat) {
+                    Image(systemName: "square.and.pencil")
+                }
+                .accessibilityLabel("Nouvelle discussion")
+                .disabled(busy)
+                Menu {
+                    Button("Nouvelle discussion", action: startAskRelayChat)
+                        .disabled(busy)
+                    if activeBot != nil {
+                        Button("Modifier le Bot") {
+                            composerFocused = false
+                            editingBot = true
+                            createBotOpen = true
+                        }
+                    }
+                    Button("Discussions") {
+                        composerFocused = false
+                        historyOpen = true
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
+                .accessibilityLabel("Plus")
             }
         }
     }
@@ -175,7 +218,10 @@ struct AssistantView: View {
     private var welcome: some View {
         VStack(spacing: 10) {
             Spacer(minLength: 120)
-            Text("Que faisons-nous avancer aujourd’hui ?")
+            if let activeBot {
+                AskBotAvatar(shape: activeBot.shape, color: activeBot.color, size: 56)
+            }
+            Text(activeBot == nil ? "Que faisons-nous avancer aujourd’hui ?" : activeBot?.name ?? "")
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
             Text("Posez une question sur vos fiches, engagements ou réunions.")
@@ -185,31 +231,6 @@ struct AssistantView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 28)
-    }
-
-    private var starterRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(starters) { starter in
-                    Button {
-                        input = starter.prompt
-                        send()
-                    } label: {
-                        Text(starter.label)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(RelayTheme.ink(scheme))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(RelayTheme.surfaceSoft(scheme))
-                            .clipShape(Capsule())
-                    }
-                    .disabled(busy)
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .padding(.top, 8)
-        .padding(.bottom, 6)
     }
 
     @ViewBuilder
@@ -293,47 +314,90 @@ struct AssistantView: View {
     }
 
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            Button {
-                composerFocused = true
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(RelayTheme.ink(scheme))
-                    .frame(width: 32, height: 32)
-                    .background(RelayTheme.ink(scheme).opacity(0.06))
-                    .clipShape(Circle())
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                composerPlus
+                composerField
+                if showsSend {
+                    composerSend
+                } else {
+                    composerMic
+                }
             }
-            .accessibilityLabel("Écrire")
-            .padding(.leading, 8)
-            .padding(.bottom, 6)
-            TextField("Demander à…", text: $input, axis: .vertical)
-                .lineLimit(1...6)
-                .focused($composerFocused)
-                .textInputAutocapitalization(.sentences)
-                .autocorrectionDisabled()
-                .padding(.vertical, 12)
-            Button(action: composerAction) {
-                Image(systemName: busy ? "stop.fill" : "arrow.up")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 32, height: 32)
-                    .background(composerButtonColor)
-                    .clipShape(Circle())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            if let dictationError {
+                Text(dictationError)
+                    .font(.footnote)
+                    .foregroundStyle(RelayTheme.danger)
+                    .padding(.horizontal, 16)
             }
-            .disabled(!busy && !canSend)
-            .accessibilityLabel(busy ? "Arrêter" : "Envoyer")
-            .padding(.trailing, 6)
-            .padding(.bottom, 6)
         }
-        .background(scheme == .dark ? Color.white.opacity(0.08) : Color(red: 0.96, green: 0.96, blue: 0.97))
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(scheme == .dark ? Color.white.opacity(0.08) : Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .stroke(RelayTheme.ink(scheme).opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(RelayTheme.ink(scheme).opacity(0.08), lineWidth: 1)
         }
+        .shadow(color: .black.opacity(0.04), radius: 10, y: 2)
         .padding(.horizontal, 12)
         .padding(.top, 4)
+        .animation(.easeOut(duration: 0.16), value: showsSend)
+        .onChange(of: input) { _, value in
+            if dictating && value != dictationBase && !value.hasPrefix(dictationBase) {
+                stopDictation()
+            }
+        }
+    }
+
+    private var showsSend: Bool {
+        busy || !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var composerField: some View {
+        TextField("Demander à…", text: $input, axis: .vertical)
+            .lineLimit(1...6)
+            .focused($composerFocused)
+            .textInputAutocapitalization(.sentences)
+            .autocorrectionDisabled()
+            .font(.system(size: 17))
+    }
+
+    private var composerPlus: some View {
+        Button {
+            composerFocused = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(RelayTheme.ink(scheme))
+                .frame(width: 32, height: 32)
+        }
+        .accessibilityLabel("Écrire")
+    }
+
+    private var composerMic: some View {
+        Button {
+            Task { await toggleDictation() }
+        } label: {
+            Image(systemName: dictating ? "mic.fill" : "mic")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(dictating ? RelayTheme.accent : RelayTheme.ink(scheme))
+                .frame(width: 36, height: 36)
+        }
+        .accessibilityLabel(dictating ? "Arrêter la dictée" : "Dictée")
+    }
+
+    private var composerSend: some View {
+        Button(action: composerAction) {
+            Image(systemName: busy ? "stop.fill" : "arrow.up")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color.white)
+                .frame(width: 36, height: 36)
+                .background(RelayTheme.ink(scheme))
+                .clipShape(Circle())
+        }
+        .disabled(!busy && !canSend)
+        .accessibilityLabel(busy ? "Arrêter" : "Envoyer")
     }
 
     private var sidebar: some View {
@@ -344,9 +408,9 @@ struct AssistantView: View {
                     if !sidebarSearching { sidebarSearch = "" }
                 }
                 Spacer()
-                sidebarIconButton("square.and.pencil", label: "Nouvelle discussion") {
-                    closeSidebar()
-                    newChat()
+                sidebarIconButton("plus", label: "Nouveau Bot") {
+                    editingBot = false
+                    createBotOpen = true
                 }
             }
             .padding(.horizontal, 18)
@@ -369,6 +433,31 @@ struct AssistantView: View {
                     sidebarTab("Tâches", icon: "checkmark.square", tab: "tasks")
                     sidebarTab("Ask Relay", icon: "sparkles", tab: "assistant")
                     sidebarTab("Plus", icon: "ellipsis", tab: "more")
+                    if !bots.isEmpty {
+                        Text("Bots")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.45))
+                            .padding(.horizontal, 22)
+                            .padding(.top, 22)
+                        ForEach(bots) { bot in
+                            Button {
+                                closeSidebar()
+                                Task { await openBot(bot) }
+                            } label: {
+                                HStack(spacing: 12) {
+                                    AskBotAvatar(shape: bot.shape, color: bot.color, size: 28)
+                                    Text(bot.name)
+                                        .font(.system(size: 20))
+                                        .lineLimit(1)
+                                        .foregroundStyle(.white)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 12)
+                            }
+                            .accessibilityLabel(bot.name)
+                        }
+                    }
                     if filteredConversations.isEmpty {
                         Text("Aucune discussion")
                             .font(.system(size: 20))
@@ -379,6 +468,7 @@ struct AssistantView: View {
                     ForEach(filteredConversations) { conversation in
                         Button {
                             closeSidebar()
+                            activeBotId = bots.first(where: { $0.conversationId == conversation.id })?.id
                             Task { await openConversation(conversation.id) }
                         } label: {
                             Text(conversation.title ?? "Discussion")
@@ -401,7 +491,7 @@ struct AssistantView: View {
                 Spacer(minLength: 12)
                 Button {
                     closeSidebar()
-                    newChat()
+                    startAskRelayChat()
                 } label: {
                     Label("Chat", systemImage: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
@@ -436,7 +526,7 @@ struct AssistantView: View {
 
     private func sidebarTab(_ title: String, icon: String, tab: String) -> some View {
         Button {
-            closeSidebar()
+            closeSidebar(focusComposer: false)
             NotificationCenter.default.post(name: .relaySelectTab, object: tab)
         } label: {
             HStack(spacing: 16) {
@@ -480,26 +570,66 @@ struct AssistantView: View {
     }
 
     private func publishTabBarHidden() {
-        NotificationCenter.default.post(name: .relayTabBarHidden, object: historyOpen || settingsOpen)
+        NotificationCenter.default.post(name: .relayTabBarHidden, object: historyOpen || settingsOpen || composerFocused)
     }
 
-    private func closeSidebar() {
+    private func closeSidebar(focusComposer: Bool = true) {
         historyOpen = false
         sidebarSearching = false
         sidebarSearch = ""
         accountMenuOpen = false
+        guard focusComposer else {
+            composerFocused = false
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
+            guard !historyOpen else { return }
+            composerFocused = true
+        }
     }
 
     private var canSend: Bool {
         !busy && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    private var composerButtonColor: Color {
-        (busy || canSend) ? RelayTheme.ink(scheme) : RelayTheme.ink(scheme).opacity(0.28)
+    private func composerAction() {
+        stopDictation()
+        if busy { stop() } else { send() }
     }
 
-    private func composerAction() {
-        if busy { stop() } else { send() }
+    private func toggleDictation() async {
+        dictationError = nil
+        if dictating {
+            await finishDictation()
+            return
+        }
+        dictationBase = input
+        do {
+            try await dictation.start()
+            dictating = true
+        } catch {
+            dictating = false
+            dictation.cancel()
+            dictationError = error.localizedDescription
+        }
+    }
+
+    private func finishDictation() async {
+        dictating = false
+        do {
+            let text = try await dictation.finish()
+            let prefix = dictationBase.trimmingCharacters(in: .whitespacesAndNewlines)
+            input = prefix.isEmpty ? text : prefix + " " + text
+        } catch {
+            dictation.cancel()
+            dictationError = "La dictée n’est pas disponible."
+        }
+    }
+
+    private func stopDictation() {
+        dictation.cancel()
+        dictating = false
     }
 
     private func activityLabel(_ turn: ChatTurn, active: Bool) -> String {
@@ -516,12 +646,60 @@ struct AssistantView: View {
         return "Réflexion"
     }
 
+    private var activeBot: AskBot? {
+        bots.first(where: { $0.id == activeBotId })
+    }
+
+    private func botHeader(_ bot: AskBot) -> some View {
+        HStack(spacing: 8) {
+            AskBotAvatar(shape: bot.shape, color: bot.color, size: 28)
+            Text(bot.name)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(RelayTheme.ink(scheme))
+                .lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(bot.name)
+    }
+
     private func newChat() {
+        stopDictation()
         stop()
         conversationId = nil
         turns = []
         input = ""
         expandedSteps = []
+    }
+
+    private func startAskRelayChat() {
+        activeBotId = nil
+        newChat()
+    }
+
+    private func saveBot(name: String, shape: AskBotShape, color: AskBotColor) {
+        if editingBot, let activeBotId, let index = bots.firstIndex(where: { $0.id == activeBotId }) {
+            bots[index].name = name
+            bots[index].shape = shape
+            bots[index].color = color
+        } else {
+            let bot = AskBot(id: UUID().uuidString, name: name, shape: shape, color: color, conversationId: nil)
+            bots.insert(bot, at: 0)
+            activeBotId = bot.id
+            newChat()
+            closeSidebar()
+        }
+        AskBotStore.save(bots, workspace: workspace.id)
+        createBotOpen = false
+        editingBot = false
+    }
+
+    private func openBot(_ bot: AskBot) async {
+        activeBotId = bot.id
+        if let conversationId = bot.conversationId {
+            await openConversation(conversationId)
+        } else {
+            newChat()
+        }
     }
 
     private func stop() {
@@ -601,6 +779,10 @@ struct AssistantView: View {
         switch event.type {
         case "conversation":
             conversationId = event.id
+            if let activeBotId, let index = bots.firstIndex(where: { $0.id == activeBotId }), let id = event.id {
+                bots[index].conversationId = id
+                AskBotStore.save(bots, workspace: workspace.id)
+            }
         case "step":
             guard let step = event.step else { return }
             updateAssistant(assistantId) { turn in

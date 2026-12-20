@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		026277066DBCAD499E87EB6C /* RelayModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEAFC8A5E52CBB1879380583 /* RelayModels.swift */; };
+		05E2175A470004A74A0FEF07 /* AskBot.swift in Sources */ = {isa = PBXBuildFile; fileRef = C86C0E9A83FE885C8AD58C7C /* AskBot.swift */; };
 		112F5712824E72BA05A8A6AB /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D3CB1DC910D4AC95AF8730 /* DashboardView.swift */; };
 		13FBC23AEFA68BADF01B2214 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD92173F8BF799C126B4029 /* AuthService.swift */; };
 		1F178B75825F8C748ADAA4A4 /* RelayComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D09997B2F3B9206884FCEABF /* RelayComponents.swift */; };
@@ -18,10 +19,10 @@
 		4F135B6ABF6FE8C82AFB186B /* CRMHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B014A02043C9344FC8566F8 /* CRMHubView.swift */; };
 		4FF87D7EB5D05F2704B30F73 /* WorkspacePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 659583CB90F01E99E16A11C2 /* WorkspacePickerView.swift */; };
 		50ED2B5902523A741D03E15B /* RelayTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFDB52FA32FA2118C8C6A03 /* RelayTheme.swift */; };
+		6733E738CC508AA2AEC6E53F /* AskDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66BB5FD4B149895A15834DB /* AskDictation.swift */; };
 		7414AD311C6B3DBCEB1EF200 /* RelayAPIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19869090627E21F2EF24C23D /* RelayAPIErrorTests.swift */; };
 		83A8BA29AC759A450A261572 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 359767A5465051721E7F2076 /* Assets.xcassets */; };
 		85DFD0F29DFF7BDD9E6BA6F5 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88ADF97B1C5142DF422D9965 /* AssistantView.swift */; };
-		A11C0A7E5E11A002 /* AskAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0A7E5E11A001 /* AskAccountViews.swift */; };
 		89EA24C90E0DC82DD92DF9B6 /* WorkspacePages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862DBEF5002DFE8534CFAD86 /* WorkspacePages.swift */; };
 		9A4BB634D3E171AD7A825B65 /* RelayUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7A997B5D969E134813EF8 /* RelayUITests.swift */; };
 		A76FC6320BBC5025E91C76BD /* RelayCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2AA82B9F70AD02B9F1ACCB2 /* RelayCache.swift */; };
@@ -29,9 +30,12 @@
 		B5059A51D144C468B1843122 /* RelayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C54FA6D0E67AA81510F66A /* RelayApp.swift */; };
 		B589BB0E33B0289977120CFD /* ResourceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BECACDB87E8D791BA81BE7B /* ResourceListView.swift */; };
 		B700BDD659CE7FA5B2A571AF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F754D8F41E359BB445367A /* LoginView.swift */; };
+		C203E79FE86DC71C6B8C483E /* AskAccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CE05793FDCF1B625521F21F /* AskAccountViews.swift */; };
 		C97A25C354C7EF831478ED6E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65379796B09A77E2192F9525 /* RootView.swift */; };
 		C9C3B840CA97520CA05EBE05 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86950B226A5AAF7358E626C2 /* SearchView.swift */; };
 		D241B0140DB8F880E5CEE667 /* RelayConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A0B68B264652074522446B /* RelayConfig.swift */; };
+		E1E165F8803522ED126E3966 /* AskSettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16543EA9958F8C361CE2BA73 /* AskSettingsPages.swift */; };
+		EB9D96ECE1905FEE7B866957 /* AskCreateBotSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06FF9E4FA4607DF4A6131DCC /* AskCreateBotSheet.swift */; };
 		F791DBFE403DE35B50742CE5 /* RecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C098803EA2FAD645BF35562B /* RecordDetailView.swift */; };
 		FD18D0EC1556490F795E8CCE /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FAB10B067EA8164B256CC89 /* AppDependencies.swift */; };
 /* End PBXBuildFile section */
@@ -54,9 +58,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		06FF9E4FA4607DF4A6131DCC /* AskCreateBotSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskCreateBotSheet.swift; sourceTree = "<group>"; };
 		0BECACDB87E8D791BA81BE7B /* ResourceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceListView.swift; sourceTree = "<group>"; };
 		0EFDB52FA32FA2118C8C6A03 /* RelayTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayTheme.swift; sourceTree = "<group>"; };
 		0FAB10B067EA8164B256CC89 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		16543EA9958F8C361CE2BA73 /* AskSettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSettingsPages.swift; sourceTree = "<group>"; };
 		19869090627E21F2EF24C23D /* RelayAPIErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayAPIErrorTests.swift; sourceTree = "<group>"; };
 		1DD92173F8BF799C126B4029 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		359767A5465051721E7F2076 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -71,7 +77,7 @@
 		862DBEF5002DFE8534CFAD86 /* WorkspacePages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePages.swift; sourceTree = "<group>"; };
 		86950B226A5AAF7358E626C2 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		88ADF97B1C5142DF422D9965 /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
-		A11C0A7E5E11A001 /* AskAccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAccountViews.swift; sourceTree = "<group>"; };
+		8CE05793FDCF1B625521F21F /* AskAccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAccountViews.swift; sourceTree = "<group>"; };
 		9B014A02043C9344FC8566F8 /* CRMHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CRMHubView.swift; sourceTree = "<group>"; };
 		A7182C9D74DF88E14CA638F7 /* RelayAPIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayAPIError.swift; sourceTree = "<group>"; };
 		ADE42985F6A708666448D05D /* RelayAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayAPIClient.swift; sourceTree = "<group>"; };
@@ -80,8 +86,10 @@
 		BEAFC8A5E52CBB1879380583 /* RelayModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayModels.swift; sourceTree = "<group>"; };
 		C098803EA2FAD645BF35562B /* RecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordDetailView.swift; sourceTree = "<group>"; };
 		C5F754D8F41E359BB445367A /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		C86C0E9A83FE885C8AD58C7C /* AskBot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskBot.swift; sourceTree = "<group>"; };
 		D09997B2F3B9206884FCEABF /* RelayComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayComponents.swift; sourceTree = "<group>"; };
 		DD6546E114339B049F0E091E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E66BB5FD4B149895A15834DB /* AskDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskDictation.swift; sourceTree = "<group>"; };
 		F2AA82B9F70AD02B9F1ACCB2 /* RelayCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayCache.swift; sourceTree = "<group>"; };
 		F8E7A997B5D969E134813EF8 /* RelayUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -196,6 +204,7 @@
 		8E19EBFC0B4A4DFCADB74E58 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				16543EA9958F8C361CE2BA73 /* AskSettingsPages.swift */,
 				41A6FF40C8AB124553F4A58E /* MoreView.swift */,
 			);
 			path = Settings;
@@ -271,8 +280,11 @@
 		F1E653B4ADD04543AD45532A /* Assistant */ = {
 			isa = PBXGroup;
 			children = (
+				8CE05793FDCF1B625521F21F /* AskAccountViews.swift */,
+				C86C0E9A83FE885C8AD58C7C /* AskBot.swift */,
+				06FF9E4FA4607DF4A6131DCC /* AskCreateBotSheet.swift */,
+				E66BB5FD4B149895A15834DB /* AskDictation.swift */,
 				88ADF97B1C5142DF422D9965 /* AssistantView.swift */,
-				A11C0A7E5E11A001 /* AskAccountViews.swift */,
 			);
 			path = Assistant;
 			sourceTree = "<group>";
@@ -424,8 +436,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				FD18D0EC1556490F795E8CCE /* AppDependencies.swift in Sources */,
+				C203E79FE86DC71C6B8C483E /* AskAccountViews.swift in Sources */,
+				05E2175A470004A74A0FEF07 /* AskBot.swift in Sources */,
+				EB9D96ECE1905FEE7B866957 /* AskCreateBotSheet.swift in Sources */,
+				6733E738CC508AA2AEC6E53F /* AskDictation.swift in Sources */,
+				E1E165F8803522ED126E3966 /* AskSettingsPages.swift in Sources */,
 				85DFD0F29DFF7BDD9E6BA6F5 /* AssistantView.swift in Sources */,
-				A11C0A7E5E11A002 /* AskAccountViews.swift in Sources */,
 				13FBC23AEFA68BADF01B2214 /* AuthService.swift in Sources */,
 				4F135B6ABF6FE8C82AFB186B /* CRMHubView.swift in Sources */,
 				112F5712824E72BA05A8A6AB /* DashboardView.swift in Sources */,
@@ -616,6 +632,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Relay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Relay utilise Face ID pour protéger votre session.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Relay utilise le micro pour dicter un message à Ask Relay.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Relay utilise la reconnaissance vocale pour écrire votre message.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -675,6 +693,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Relay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Relay utilise Face ID pour protéger votre session.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Relay utilise le micro pour dicter un message à Ask Relay.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Relay utilise la reconnaissance vocale pour écrire votre message.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
