@@ -105,8 +105,14 @@ struct AssistantView: View {
         .background((historyOpen || settingsOpen ? Color.black : RelayTheme.surface(scheme)).ignoresSafeArea())
         .animation(.easeOut(duration: 0.22), value: historyOpen)
         .animation(.spring(response: 0.32, dampingFraction: 0.86), value: accountMenuOpen)
-        .toolbar(historyOpen || settingsOpen ? .hidden : .automatic, for: .tabBar)
+        .toolbar(.hidden, for: .tabBar)
         .toolbar(historyOpen || settingsOpen ? .hidden : .automatic, for: .navigationBar)
+        .onAppear { publishTabBarHidden() }
+        .onChange(of: historyOpen) { _, _ in publishTabBarHidden() }
+        .onChange(of: settingsOpen) { _, _ in publishTabBarHidden() }
+        .onDisappear {
+            NotificationCenter.default.post(name: .relayTabBarHidden, object: false)
+        }
         .preferredColorScheme(historyOpen || settingsOpen ? .dark : preferredAppearance)
         .fullScreenCover(isPresented: $settingsOpen) {
             AskSettingsSheet(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace) {
@@ -150,6 +156,7 @@ struct AssistantView: View {
                 }
             }
         }
+        .padding(.bottom, historyOpen || settingsOpen ? 0 : 54)
         .background(RelayTheme.surface(scheme).ignoresSafeArea())
         .relayNavigationBar("Ask Relay")
         .toolbar {
@@ -470,6 +477,10 @@ struct AssistantView: View {
         case "dark": .dark
         default: nil
         }
+    }
+
+    private func publishTabBarHidden() {
+        NotificationCenter.default.post(name: .relayTabBarHidden, object: historyOpen || settingsOpen)
     }
 
     private func closeSidebar() {
