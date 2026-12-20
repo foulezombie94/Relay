@@ -185,6 +185,8 @@ export function MediaReference({ block }: { block: SkillBlock }) {
       {loaded && !failed && (
         <div className={styles.loadedMedia}>
           {block.kind === "image" ? (
+            // User-provided media stays in the browser; Next Image would proxy arbitrary hosts.
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={url}
               alt={block.text || "Illustration de la méthode"}

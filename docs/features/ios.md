@@ -1,0 +1,25 @@
+# Relay pour iOS
+
+Application native SwiftUI dans [`ios/`](../../ios). Elle réutilise le backend Next.js, Supabase Auth, les memberships, RLS et les routes `/api/[workspace]/…`. Il n’y a pas de second CRM ni de données fictives.
+
+## Authentification
+
+Le web conserve les cookies. L’iPhone envoie `Authorization: Bearer <access_token>`. `src/lib/supabase/server.ts` distingue trois états : header absent → cookies ; Bearer JWT bien formé → `getUser(token)` obligatoire et PostgREST lié à ce JWT pour RLS ; header présent mais incorrect → HTTP 401. Un `Authorization` invalide n’est jamais remplacé par les cookies. `context()` revérifie ensuite la MFA et le membership.
+
+La clé embarquée est la clé publishable déjà exposée par le client web. Aucune clé secrète serveur n’est dans l’app.
+
+## Lancer
+
+```sh
+cd ios
+xcodegen generate
+open Relay.xcodeproj
+```
+
+Puis compiler le schéma Relay sur un simulateur iPhone.
+
+## Limites actuelles
+
+- Pas d’APNs : le backend n’a que des notifications in-app.
+- Les canvas d’automatisation, le constructeur de rapports et certaines intégrations OAuth restent plus complets sur le web ; l’iOS lit les mêmes API.
+- Un compte Relay réel est nécessaire pour charger les fiches de production.

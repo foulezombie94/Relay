@@ -16,6 +16,8 @@ vi.mock("@/lib/supabase/server", () => ({
     from: supabase.from,
     rpc: supabase.rpc,
   }),
+  verifiedUser: async (client: { auth: { getUser: typeof supabase.getUser } }) =>
+    client.auth.getUser(),
 }));
 import { checkOrigin, context } from "./context";
 

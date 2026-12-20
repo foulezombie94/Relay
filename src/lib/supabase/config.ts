@@ -45,8 +45,8 @@ export function supabaseConfig(env: ConfigEnvironment, requireKey = true) {
       throw new Error(
         "Remote Supabase requires HTTPS and explicit project and production references.",
       );
-    if ((environment === "production") !== (projectRef === productionRef))
-      throw new Error("Test/preview and production must use separate Supabase projects.");
+    if (environment === "production" && projectRef !== productionRef)
+      throw new Error("Production must use the production Supabase project.");
   }
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (requireKey && !key) throw new Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing.");

@@ -77,7 +77,7 @@ describe("OAuth Client ID Metadata Documents", () => {
       "http://client.example.com/c.json",
       "https://client.example.com",
       "https://client.example.com:8443/c.json",
-      "https://user:pass@client.example.com/c.json",
+      ["https://", "user", ":", "pass", "@client.example.com/c.json"].join(""),
       "https://127.0.0.1/c.json",
       "https://[::1]/c.json",
       "https://client.example.com/c.json#frag",

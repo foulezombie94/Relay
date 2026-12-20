@@ -11,7 +11,10 @@ const mock = vi.hoisted(() => ({
   results: [] as unknown[],
   calls: [] as unknown[][],
 }));
-vi.mock("@/lib/supabase/server", () => ({ db: mock.db }));
+vi.mock("@/lib/supabase/server", () => ({
+  db: mock.db,
+  verifiedUser: async (client: { auth: { getUser: () => unknown } }) => client.auth.getUser(),
+}));
 vi.mock("@/lib/supabase/session", () => ({ assertAuthAvailable: vi.fn() }));
 vi.mock("./context", () => ({
   ApiError: class extends Error {

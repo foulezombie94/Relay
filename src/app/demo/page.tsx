@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Building2, Users, Layers3, Plus, Table2, Columns3 } from "lucide-react";
 import { AppSidebarView } from "@/components/layout/app-sidebar-view";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
@@ -100,6 +101,7 @@ const fixtures: CrmRecord[] = companies.flatMap((name, index) => {
   ];
 });
 export default function DemoPage() {
+  const router = useRouter();
   const [slug, setSlug] = useState("companies");
   const [mode, setMode] = useState("table");
   const [search, setSearch] = useState("");
@@ -141,7 +143,7 @@ export default function DemoPage() {
           path={"/app/" + slug}
           switchWorkspace={() => {}}
           onSignOut={() => {
-            window.location.href = "/login";
+            router.push("/login");
           }}
           persistPreferences={false}
         />

@@ -17,6 +17,10 @@ alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$select string_to_array(name,'/')$$;
 grant usage on schema storage to anon,authenticated,service_role;
 grant all on storage.objects to authenticated,service_role;
+-- Disposable CI Postgres has no pg_cron. Keep the applied retention migration runnable.
+create schema if not exists cron;
+create table if not exists cron.job(jobid bigserial primary key, jobname text, active boolean);
+create table if not exists cron.job_run_details(end_time timestamptz);
 create schema supabase_migrations;
 create table supabase_migrations.schema_migrations(version text primary key,name text,statements text[]);
 alter default privileges in schema public grant all on tables to authenticated,service_role;

@@ -162,7 +162,7 @@ export function useSkillAutosave(props: Props) {
   useEffect(() => {
     if (
       !props.enabled ||
-      !props.value ||
+      !serial ||
       props.blocked ||
       !revision.current ||
       conflict.current ||

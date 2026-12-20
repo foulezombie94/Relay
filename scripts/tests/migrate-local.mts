@@ -10,7 +10,7 @@ try {
     try {
       const sql = (await readFile("supabase/migrations/" + f, "utf8"))
         .replace("create extension if not exists pg_cron;", "")
-        .replace(/select cron.schedule\([^;]+;/g, "");
+        .replace(/select cron\.schedule\([\s\S]*?\);/g, "");
       await db.query(sql);
       console.log("Applied", f);
     } catch (e) {

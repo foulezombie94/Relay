@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({
   db: vi.fn(async () => ({ auth: { getUser: mocks.getUser }, from: mocks.from, rpc: mocks.rpc })),
+  verifiedUser: async (client: { auth: { getUser: typeof mocks.getUser } }) =>
+    client.auth.getUser(),
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
 vi.mock("@/lib/observability/logger", () => ({ logEvent: vi.fn() }));
@@ -80,6 +82,13 @@ describe("authenticated API session boundaries", () => {
     await expect(context("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", true)).rejects.toMatchObject({
       status: 403,
     });
+  });
+
+  it("returns 401 for a malformed Authorization header without treating it as a server error", async () => {
+    const { MalformedAuthorizationError } = await import("@/lib/supabase/native-bearer");
+    const response = fail(new MalformedAuthorizationError());
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "Connexion requise." });
   });
 
   it("does not downgrade a network failure to 401 on regular CRM operations", async () => {

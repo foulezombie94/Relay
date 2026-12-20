@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { ChevronLeft, Plus, Search, Sparkles, WandSparkles, X } from "lucide-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -93,10 +93,13 @@ export function ChatSkillPicker({
       [],
     [listing.data],
   );
-  function choose(item: SkillSummary) {
-    setSkillId(item.id);
-    onSlashHandled?.();
-  }
+  const choose = useCallback(
+    (item: SkillSummary) => {
+      setSkillId(item.id);
+      onSlashHandled?.();
+    },
+    [onSlashHandled],
+  );
   const [activeTerm, setActiveTerm] = useState(term);
   if (term !== activeTerm) {
     setActiveTerm(term);
@@ -129,7 +132,7 @@ export function ChatSkillPicker({
     };
     document.addEventListener("keydown", handler, true);
     return () => document.removeEventListener("keydown", handler, true);
-  }, [open, slashQuery, skillId, available, active, onSlashHandled]);
+  }, [open, slashQuery, skillId, available, active, onSlashHandled, choose]);
   return (
     <div className={styles.chatSkillWrap}>
       {selectedLabel && (

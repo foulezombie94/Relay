@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname === "/api/billing/webhook" ||
     request.nextUrl.pathname.startsWith("/forms/") ||
     request.nextUrl.pathname.startsWith("/api/forms/") ||
-    /^\/mcp\/zyliad-mcp-1\.(?:0\.0|1\.[01])\.tgz$/.test(request.nextUrl.pathname) ||
+    /^\/mcp\/zyliad-mcp-1\.(?:0\.0|1\.[012])\.tgz$/.test(request.nextUrl.pathname) ||
     (request.nextUrl.pathname.startsWith("/api/mcp/oauth/") &&
       !request.nextUrl.pathname.endsWith("/consent")) ||
     request.nextUrl.pathname.startsWith("/.well-known/")

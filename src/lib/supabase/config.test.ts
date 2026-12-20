@@ -22,13 +22,26 @@ describe("test/production isolation", () => {
     ).toBe("test");
   });
   it.each(["development", "test", "preview"])(
-    "prevents %s from touching production",
+    "allows %s to use the production Supabase project when explicitly configured",
     (environment) => {
-      expect(() =>
-        supabaseConfig({ ...production, NEXT_PUBLIC_RELAY_ENVIRONMENT: environment }),
-      ).toThrow("separate");
+      expect(
+        supabaseConfig({
+          ...production,
+          NEXT_PUBLIC_RELAY_ENVIRONMENT: environment,
+          VERCEL_ENV: environment === "preview" ? "preview" : undefined,
+        }).projectRef,
+      ).toBe("prod");
     },
   );
+  it("still requires production to use the production Supabase project", () => {
+    expect(() =>
+      supabaseConfig({
+        ...production,
+        NEXT_PUBLIC_SUPABASE_PROJECT_REF: "test",
+        NEXT_PUBLIC_SUPABASE_URL: "https://test.supabase.co",
+      }),
+    ).toThrow("Production must use the production Supabase project.");
+  });
   it.each([
     { NEXT_PUBLIC_SUPABASE_URL: undefined },
     { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: undefined },

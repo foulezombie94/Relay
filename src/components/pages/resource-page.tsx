@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Pagination } from "../ui/pagination";
 import { RecordPicker } from "../records/picker";
 import { SourceFields, RepeatFields } from "../ui/structured-fields";
-import { Pencil, Trash2, Check, FileText } from "lucide-react";
 import { useRows, useSave, useWorkspace } from "../providers/data-provider";
 import {
   AddButton,
@@ -13,13 +12,11 @@ import {
   PageHeader,
   Loading,
   ErrorMessage,
-  Badge,
-  date,
   str,
   SearchBox,
   type Field,
 } from "../ui";
-import type { Row, CrmRecord } from "@/lib/domain/types";
+import type { Row } from "@/lib/domain/types";
 import { PortalDetails } from "./portal-details";
 import { ResourceCard } from "../records/resource-card";
 const titleField: Field = { key: "title", label: "Titre", required: true };
