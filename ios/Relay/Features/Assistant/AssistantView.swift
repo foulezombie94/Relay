@@ -35,6 +35,10 @@ struct AssistantView: View {
     @State private var sidebarSearching = false
     @State private var accountMenuOpen = false
     @State private var settingsOpen = false
+    @State private var bots: [AskBot] = []
+    @State private var activeBotId: String?
+    @State private var createBotOpen = false
+    @State private var editingBot = false
     @State private var expandedSteps: Set<String> = []
     @State private var startedAt: Date?
     @State private var sendTask: Task<Void, Never>?
@@ -119,7 +123,22 @@ struct AssistantView: View {
                 settingsOpen = false
             }
         }
-        .task { await loadHistory() }
+        .fullScreenCover(isPresented: $createBotOpen) {
+            AskCreateBotSheet(
+                existing: editingBot ? activeBot : nil,
+                onCancel: {
+                    createBotOpen = false
+                    editingBot = false
+                },
+                onSave: { name, shape, color in
+                    saveBot(name: name, shape: shape, color: color)
+                }
+            )
+        }
+        .task {
+            bots = AskBotStore.load(workspace: workspace.id)
+            await loadHistory()
+        }
         .accessibilityIdentifier("assistant-screen")
     }
 
@@ -158,16 +177,38 @@ struct AssistantView: View {
         }
         .padding(.bottom, historyOpen || settingsOpen ? 0 : 54)
         .background(RelayTheme.surface(scheme).ignoresSafeArea())
-        .relayNavigationBar("Ask Relay")
+        .relayNavigationBar(activeBot == nil ? "Ask Relay" : "")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { historyOpen = true } label: { Image(systemName: "line.3.horizontal") }
                     .accessibilityLabel("Sidebar")
             }
+            if let activeBot {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .principal) {
+                        botHeader(activeBot)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .principal) {
+                        botHeader(activeBot)
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: newChat) { Image(systemName: "square.and.pencil") }
-                    .accessibilityLabel("Nouvelle discussion")
-                    .disabled(busy)
+                if activeBot != nil {
+                    Button {
+                        editingBot = true
+                        createBotOpen = true
+                    } label: {
+                        Image(systemName: "pencil")
+                    }
+                    .accessibilityLabel("Modifier le Bot")
+                } else {
+                    Button(action: startAskRelayChat) { Image(systemName: "square.and.pencil") }
+                        .accessibilityLabel("Nouvelle discussion")
+                        .disabled(busy)
+                }
             }
         }
     }
@@ -175,7 +216,10 @@ struct AssistantView: View {
     private var welcome: some View {
         VStack(spacing: 10) {
             Spacer(minLength: 120)
-            Text("Que faisons-nous avancer aujourd’hui ?")
+            if let activeBot {
+                AskBotAvatar(shape: activeBot.shape, color: activeBot.color, size: 56)
+            }
+            Text(activeBot == nil ? "Que faisons-nous avancer aujourd’hui ?" : activeBot?.name ?? "")
                 .font(.title3.weight(.semibold))
                 .multilineTextAlignment(.center)
             Text("Posez une question sur vos fiches, engagements ou réunions.")
@@ -344,9 +388,9 @@ struct AssistantView: View {
                     if !sidebarSearching { sidebarSearch = "" }
                 }
                 Spacer()
-                sidebarIconButton("square.and.pencil", label: "Nouvelle discussion") {
-                    closeSidebar()
-                    newChat()
+                sidebarIconButton("plus", label: "Nouveau Bot") {
+                    editingBot = false
+                    createBotOpen = true
                 }
             }
             .padding(.horizontal, 18)
@@ -369,6 +413,31 @@ struct AssistantView: View {
                     sidebarTab("Tâches", icon: "checkmark.square", tab: "tasks")
                     sidebarTab("Ask Relay", icon: "sparkles", tab: "assistant")
                     sidebarTab("Plus", icon: "ellipsis", tab: "more")
+                    if !bots.isEmpty {
+                        Text("Bots")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.45))
+                            .padding(.horizontal, 22)
+                            .padding(.top, 22)
+                        ForEach(bots) { bot in
+                            Button {
+                                closeSidebar()
+                                Task { await openBot(bot) }
+                            } label: {
+                                HStack(spacing: 12) {
+                                    AskBotAvatar(shape: bot.shape, color: bot.color, size: 28)
+                                    Text(bot.name)
+                                        .font(.system(size: 20))
+                                        .lineLimit(1)
+                                        .foregroundStyle(.white)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 12)
+                            }
+                            .accessibilityLabel(bot.name)
+                        }
+                    }
                     if filteredConversations.isEmpty {
                         Text("Aucune discussion")
                             .font(.system(size: 20))
@@ -379,6 +448,7 @@ struct AssistantView: View {
                     ForEach(filteredConversations) { conversation in
                         Button {
                             closeSidebar()
+                            activeBotId = bots.first(where: { $0.conversationId == conversation.id })?.id
                             Task { await openConversation(conversation.id) }
                         } label: {
                             Text(conversation.title ?? "Discussion")
@@ -401,7 +471,7 @@ struct AssistantView: View {
                 Spacer(minLength: 12)
                 Button {
                     closeSidebar()
-                    newChat()
+                    startAskRelayChat()
                 } label: {
                     Label("Chat", systemImage: "square.and.pencil")
                         .font(.system(size: 17, weight: .semibold))
@@ -516,12 +586,59 @@ struct AssistantView: View {
         return "Réflexion"
     }
 
+    private var activeBot: AskBot? {
+        bots.first(where: { $0.id == activeBotId })
+    }
+
+    private func botHeader(_ bot: AskBot) -> some View {
+        HStack(spacing: 8) {
+            AskBotAvatar(shape: bot.shape, color: bot.color, size: 28)
+            Text(bot.name)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(RelayTheme.ink(scheme))
+                .lineLimit(1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(bot.name)
+    }
+
     private func newChat() {
         stop()
         conversationId = nil
         turns = []
         input = ""
         expandedSteps = []
+    }
+
+    private func startAskRelayChat() {
+        activeBotId = nil
+        newChat()
+    }
+
+    private func saveBot(name: String, shape: AskBotShape, color: AskBotColor) {
+        if editingBot, let activeBotId, let index = bots.firstIndex(where: { $0.id == activeBotId }) {
+            bots[index].name = name
+            bots[index].shape = shape
+            bots[index].color = color
+        } else {
+            let bot = AskBot(id: UUID().uuidString, name: name, shape: shape, color: color, conversationId: nil)
+            bots.insert(bot, at: 0)
+            activeBotId = bot.id
+            newChat()
+            closeSidebar()
+        }
+        AskBotStore.save(bots, workspace: workspace.id)
+        createBotOpen = false
+        editingBot = false
+    }
+
+    private func openBot(_ bot: AskBot) async {
+        activeBotId = bot.id
+        if let conversationId = bot.conversationId {
+            await openConversation(conversationId)
+        } else {
+            newChat()
+        }
     }
 
     private func stop() {
@@ -601,6 +718,10 @@ struct AssistantView: View {
         switch event.type {
         case "conversation":
             conversationId = event.id
+            if let activeBotId, let index = bots.firstIndex(where: { $0.id == activeBotId }), let id = event.id {
+                bots[index].conversationId = id
+                AskBotStore.save(bots, workspace: workspace.id)
+            }
         case "step":
             guard let step = event.step else { return }
             updateAssistant(assistantId) { turn in
