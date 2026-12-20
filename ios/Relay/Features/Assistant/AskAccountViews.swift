@@ -58,11 +58,12 @@ struct AskAccountPopup: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 18)
             .padding(.vertical, 16)
 
             Divider()
-                .padding(.horizontal, 16)
+                .overlay(Color.white.opacity(0.12))
+                .padding(.horizontal, 18)
 
             popupRow("Paramètres", icon: "gearshape", action: onSettings)
             popupRow("Ajouter un compte", icon: "person.badge.plus", action: onAddAccount)
@@ -80,13 +81,13 @@ struct AskAccountPopup: View {
                         .foregroundStyle(Color.red.opacity(0.8))
                 }
                 .foregroundStyle(Color(red: 1, green: 0.27, blue: 0.23))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 15)
             }
             .accessibilityLabel("Se déconnecter")
         }
         .buttonStyle(.plain)
-        .frame(minWidth: 280)
+        .frame(width: 307)
         .modifier(AskLiquidGlassPopup())
         .accessibilityIdentifier("ask-account-popup")
     }
@@ -101,9 +102,9 @@ struct AskAccountPopup: View {
                     .font(.body)
                 Spacer()
             }
-            .foregroundStyle(.primary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 15)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -111,14 +112,23 @@ struct AskAccountPopup: View {
 }
 
 private struct AskLiquidGlassPopup: ViewModifier {
+    private let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        } else {
-            content
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        Group {
+            if #available(iOS 26.0, *) {
+                content
+                    .glassEffect(.regular.tint(Color.black.opacity(0.84)), in: shape)
+            } else {
+                content
+                    .background(.ultraThinMaterial, in: shape)
+                    .background(Color.black.opacity(0.55), in: shape)
+            }
         }
+        .overlay {
+            shape.stroke(Color.white.opacity(0.16), lineWidth: 0.6)
+        }
+        .shadow(color: .black.opacity(0.35), radius: 18, y: 8)
     }
 }
 

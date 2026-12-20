@@ -94,8 +94,9 @@ struct AssistantView: View {
                                 Task { await auth.signOut() }
                             }
                         )
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 72)
+                        .padding(.leading, 12)
+                        .padding(.bottom, 70)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottomLeading)))
                 }
