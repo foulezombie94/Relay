@@ -78,7 +78,7 @@ it("ships the reviewed bridge sources in the public npm archive", async () => {
   ]) {
     const packed = execFileSync(
       "tar",
-      ["-xOzf", "public/mcp/zyliad-mcp-1.1.1.tgz", "package/" + file],
+      ["-xOzf", "public/mcp/zyliad-mcp-1.1.2.tgz", "package/" + file],
       { encoding: "utf8" },
     );
     // Git may check text out as CRLF on Windows; retain every other byte check.
