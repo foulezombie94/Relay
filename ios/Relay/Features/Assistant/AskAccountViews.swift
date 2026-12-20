@@ -112,23 +112,23 @@ struct AskAccountPopup: View {
 }
 
 private struct AskLiquidGlassPopup: ViewModifier {
-    private let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+    private let shape = RoundedRectangle(cornerRadius: 40, style: .continuous)
 
     func body(content: Content) -> some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                content
-                    .background(Color(white: 0.13).opacity(0.94), in: shape)
-                    .glassEffect(.regular.tint(Color(white: 0.16).opacity(0.35)), in: shape)
-            } else {
-                content
-                    .background(Color(white: 0.13).opacity(0.96), in: shape)
+        content
+            .background {
+                shape
+                    .fill(.ultraThickMaterial)
+                    .environment(\.colorScheme, .dark)
+                    .overlay {
+                        shape.fill(Color.black.opacity(0.25))
+                    }
             }
-        }
-        .overlay {
-            shape.stroke(Color.white.opacity(0.16), lineWidth: 0.6)
-        }
-        .shadow(color: .black.opacity(0.35), radius: 18, y: 8)
+            .overlay {
+                shape.stroke(Color.white.opacity(0.13), lineWidth: 1)
+            }
+            .clipShape(shape)
+            .shadow(color: .black.opacity(0.3), radius: 25, y: 10)
     }
 }
 
