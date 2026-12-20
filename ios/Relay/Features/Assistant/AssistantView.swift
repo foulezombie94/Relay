@@ -144,8 +144,10 @@ struct AssistantView: View {
                         }
                     }
                 }
-                if turns.isEmpty { starterRow }
                 composer
+                if turns.isEmpty && input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    starterRow
+                }
             }
         }
         .background(RelayTheme.surface(scheme).ignoresSafeArea())
@@ -180,26 +182,27 @@ struct AssistantView: View {
 
     private var starterRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 ForEach(starters) { starter in
                     Button {
                         input = starter.prompt
                         send()
                     } label: {
                         Text(starter.label)
-                            .font(.subheadline)
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(RelayTheme.ink(scheme))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
                             .background(RelayTheme.surfaceSoft(scheme))
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .clipShape(Capsule())
                     }
                     .disabled(busy)
                 }
             }
             .padding(.horizontal, 16)
         }
-        .padding(.bottom, 8)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
     }
 
     @ViewBuilder
@@ -284,12 +287,24 @@ struct AssistantView: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField("Demander à Relay", text: $input, axis: .vertical)
+            Button {
+                composerFocused = true
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(RelayTheme.ink(scheme))
+                    .frame(width: 32, height: 32)
+                    .background(RelayTheme.ink(scheme).opacity(0.06))
+                    .clipShape(Circle())
+            }
+            .accessibilityLabel("Écrire")
+            .padding(.leading, 8)
+            .padding(.bottom, 6)
+            TextField("Demander à…", text: $input, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($composerFocused)
                 .textInputAutocapitalization(.sentences)
                 .autocorrectionDisabled()
-                .padding(.leading, 16)
                 .padding(.vertical, 12)
             Button(action: composerAction) {
                 Image(systemName: busy ? "stop.fill" : "arrow.up")
@@ -304,10 +319,14 @@ struct AssistantView: View {
             .padding(.trailing, 6)
             .padding(.bottom, 6)
         }
-        .background(RelayTheme.surfaceSoft(scheme))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(scheme == .dark ? Color.white.opacity(0.08) : Color(red: 0.96, green: 0.96, blue: 0.97))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(RelayTheme.ink(scheme).opacity(0.06), lineWidth: 1)
+        }
         .padding(.horizontal, 12)
-        .padding(.bottom, 8)
+        .padding(.top, 4)
     }
 
     private var sidebar: some View {
