@@ -19,6 +19,7 @@
 		4F135B6ABF6FE8C82AFB186B /* CRMHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B014A02043C9344FC8566F8 /* CRMHubView.swift */; };
 		4FF87D7EB5D05F2704B30F73 /* WorkspacePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 659583CB90F01E99E16A11C2 /* WorkspacePickerView.swift */; };
 		50ED2B5902523A741D03E15B /* RelayTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFDB52FA32FA2118C8C6A03 /* RelayTheme.swift */; };
+		6733E738CC508AA2AEC6E53F /* AskDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66BB5FD4B149895A15834DB /* AskDictation.swift */; };
 		7414AD311C6B3DBCEB1EF200 /* RelayAPIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19869090627E21F2EF24C23D /* RelayAPIErrorTests.swift */; };
 		83A8BA29AC759A450A261572 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 359767A5465051721E7F2076 /* Assets.xcassets */; };
 		85DFD0F29DFF7BDD9E6BA6F5 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88ADF97B1C5142DF422D9965 /* AssistantView.swift */; };
@@ -86,6 +87,7 @@
 		C86C0E9A83FE885C8AD58C7C /* AskBot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskBot.swift; sourceTree = "<group>"; };
 		D09997B2F3B9206884FCEABF /* RelayComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayComponents.swift; sourceTree = "<group>"; };
 		DD6546E114339B049F0E091E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E66BB5FD4B149895A15834DB /* AskDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskDictation.swift; sourceTree = "<group>"; };
 		F2AA82B9F70AD02B9F1ACCB2 /* RelayCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayCache.swift; sourceTree = "<group>"; };
 		F8E7A997B5D969E134813EF8 /* RelayUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -278,6 +280,7 @@
 				8CE05793FDCF1B625521F21F /* AskAccountViews.swift */,
 				C86C0E9A83FE885C8AD58C7C /* AskBot.swift */,
 				06FF9E4FA4607DF4A6131DCC /* AskCreateBotSheet.swift */,
+				E66BB5FD4B149895A15834DB /* AskDictation.swift */,
 				88ADF97B1C5142DF422D9965 /* AssistantView.swift */,
 			);
 			path = Assistant;
@@ -433,6 +436,7 @@
 				C203E79FE86DC71C6B8C483E /* AskAccountViews.swift in Sources */,
 				05E2175A470004A74A0FEF07 /* AskBot.swift in Sources */,
 				EB9D96ECE1905FEE7B866957 /* AskCreateBotSheet.swift in Sources */,
+				6733E738CC508AA2AEC6E53F /* AskDictation.swift in Sources */,
 				85DFD0F29DFF7BDD9E6BA6F5 /* AssistantView.swift in Sources */,
 				13FBC23AEFA68BADF01B2214 /* AuthService.swift in Sources */,
 				4F135B6ABF6FE8C82AFB186B /* CRMHubView.swift in Sources */,
@@ -624,6 +628,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Relay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Relay utilise Face ID pour protéger votre session.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Relay utilise le micro pour dicter un message à Ask Relay.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Relay utilise la reconnaissance vocale pour écrire votre message.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -683,6 +689,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Relay;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Relay utilise Face ID pour protéger votre session.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Relay utilise le micro pour dicter un message à Ask Relay.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Relay utilise la reconnaissance vocale pour écrire votre message.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (

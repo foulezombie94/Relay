@@ -43,6 +43,10 @@ struct AssistantView: View {
     @State private var startedAt: Date?
     @State private var sendTask: Task<Void, Never>?
     @State private var copied = false
+    @State private var dictation = AskDictation()
+    @State private var dictating = false
+    @State private var dictationBase = ""
+    @State private var dictationError: String?
     @FocusState private var composerFocused: Bool
 
     private let starters: [AskStarter] = [
@@ -341,33 +345,44 @@ struct AssistantView: View {
     }
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: composerFocused ? 8 : 0) {
-            HStack(alignment: .bottom, spacing: 8) {
-                if !composerFocused { composerPlus }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                composerPlus
                 composerField
-                if !composerFocused { composerSend }
-            }
-            .padding(.horizontal, composerFocused ? 16 : 8)
-            .padding(.top, composerFocused ? 12 : 0)
-            if composerFocused {
-                HStack {
-                    composerPlus
-                    Spacer(minLength: 0)
+                if showsSend {
                     composerSend
+                } else {
+                    composerMic
                 }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 8)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            if let dictationError {
+                Text(dictationError)
+                    .font(.footnote)
+                    .foregroundStyle(RelayTheme.danger)
+                    .padding(.horizontal, 16)
             }
         }
-        .background(scheme == .dark ? Color.white.opacity(0.08) : Color(red: 0.96, green: 0.96, blue: 0.97))
-        .clipShape(RoundedRectangle(cornerRadius: composerFocused ? 28 : 26, style: .continuous))
+        .background(scheme == .dark ? Color.white.opacity(0.08) : Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: composerFocused ? 28 : 26, style: .continuous)
-                .stroke(RelayTheme.ink(scheme).opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(RelayTheme.ink(scheme).opacity(0.08), lineWidth: 1)
         }
+        .shadow(color: .black.opacity(0.04), radius: 10, y: 2)
         .padding(.horizontal, 12)
         .padding(.top, 4)
-        .animation(.easeOut(duration: 0.18), value: composerFocused)
+        .animation(.easeOut(duration: 0.16), value: showsSend)
+        .onChange(of: input) { _, value in
+            if dictating && value != dictationBase && !value.hasPrefix(dictationBase) {
+                stopDictation()
+            }
+        }
+    }
+
+    private var showsSend: Bool {
+        busy || !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var composerField: some View {
@@ -376,7 +391,7 @@ struct AssistantView: View {
             .focused($composerFocused)
             .textInputAutocapitalization(.sentences)
             .autocorrectionDisabled()
-            .padding(.vertical, composerFocused ? 2 : 12)
+            .font(.system(size: 17))
     }
 
     private var composerPlus: some View {
@@ -384,14 +399,23 @@ struct AssistantView: View {
             composerFocused = true
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: 22, weight: .regular))
                 .foregroundStyle(RelayTheme.ink(scheme))
                 .frame(width: 32, height: 32)
-                .background(RelayTheme.ink(scheme).opacity(0.06))
-                .clipShape(Circle())
         }
         .accessibilityLabel("Écrire")
-        .padding(.bottom, composerFocused ? 0 : 6)
+    }
+
+    private var composerMic: some View {
+        Button {
+            Task { await toggleDictation() }
+        } label: {
+            Image(systemName: dictating ? "mic.fill" : "mic")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(dictating ? RelayTheme.accent : RelayTheme.ink(scheme))
+                .frame(width: 36, height: 36)
+        }
+        .accessibilityLabel(dictating ? "Arrêter la dictée" : "Dictée")
     }
 
     private var composerSend: some View {
@@ -399,13 +423,12 @@ struct AssistantView: View {
             Image(systemName: busy ? "stop.fill" : "arrow.up")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(Color.white)
-                .frame(width: 32, height: 32)
-                .background(composerButtonColor)
+                .frame(width: 36, height: 36)
+                .background(RelayTheme.ink(scheme))
                 .clipShape(Circle())
         }
         .disabled(!busy && !canSend)
         .accessibilityLabel(busy ? "Arrêter" : "Envoyer")
-        .padding(.bottom, composerFocused ? 0 : 6)
     }
 
     private var sidebar: some View {
@@ -601,12 +624,43 @@ struct AssistantView: View {
         !busy && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    private var composerButtonColor: Color {
-        (busy || canSend) ? RelayTheme.ink(scheme) : RelayTheme.ink(scheme).opacity(0.28)
+    private func composerAction() {
+        stopDictation()
+        if busy { stop() } else { send() }
     }
 
-    private func composerAction() {
-        if busy { stop() } else { send() }
+    private func toggleDictation() async {
+        dictationError = nil
+        if dictating {
+            await finishDictation()
+            return
+        }
+        dictationBase = input
+        do {
+            try await dictation.start()
+            dictating = true
+        } catch {
+            dictating = false
+            dictation.cancel()
+            dictationError = error.localizedDescription
+        }
+    }
+
+    private func finishDictation() async {
+        dictating = false
+        do {
+            let text = try await dictation.finish()
+            let prefix = dictationBase.trimmingCharacters(in: .whitespacesAndNewlines)
+            input = prefix.isEmpty ? text : prefix + " " + text
+        } catch {
+            dictation.cancel()
+            dictationError = "La dictée n’est pas disponible."
+        }
+    }
+
+    private func stopDictation() {
+        dictation.cancel()
+        dictating = false
     }
 
     private func activityLabel(_ turn: ChatTurn, active: Bool) -> String {
@@ -640,6 +694,7 @@ struct AssistantView: View {
     }
 
     private func newChat() {
+        stopDictation()
         stop()
         conversationId = nil
         turns = []
