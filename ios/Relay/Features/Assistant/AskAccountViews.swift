@@ -38,7 +38,7 @@ struct AskAccountPopup: View {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .frame(width: 18)
                 Text(initial)
                     .font(.body.weight(.semibold))
@@ -49,11 +49,11 @@ struct AskAccountPopup: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .lineLimit(2)
                     Text(email)
                         .font(.subheadline)
-                        .foregroundStyle(Color.white.opacity(0.55))
+                        .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -61,9 +61,7 @@ struct AskAccountPopup: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 16)
 
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(height: 1)
+            Divider()
                 .padding(.horizontal, 16)
 
             popupRow("Paramètres", icon: "gearshape", action: onSettings)
@@ -87,13 +85,9 @@ struct AskAccountPopup: View {
             }
             .accessibilityLabel("Se déconnecter")
         }
-        .background(Color(white: 0.14))
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.45), radius: 24, y: 8)
+        .buttonStyle(.plain)
+        .frame(minWidth: 280)
+        .modifier(AskLiquidGlassPopup())
         .accessibilityIdentifier("ask-account-popup")
     }
 
@@ -107,11 +101,24 @@ struct AskAccountPopup: View {
                     .font(.body)
                 Spacer()
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(title)
+    }
+}
+
+private struct AskLiquidGlassPopup: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        } else {
+            content
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        }
     }
 }
 

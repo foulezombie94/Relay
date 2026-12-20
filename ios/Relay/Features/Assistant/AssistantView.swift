@@ -71,8 +71,9 @@ struct AssistantView: View {
                         .transition(.move(edge: .leading))
                 }
                 if accountMenuOpen {
-                    Color.black.opacity(0.28)
+                    Color.clear
                         .ignoresSafeArea()
+                        .contentShape(Rectangle())
                         .onTapGesture { accountMenuOpen = false }
                     VStack {
                         Spacer()
@@ -93,8 +94,8 @@ struct AssistantView: View {
                                 Task { await auth.signOut() }
                             }
                         )
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 78)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 72)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottomLeading)))
                 }
