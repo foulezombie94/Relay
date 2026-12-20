@@ -203,20 +203,30 @@ struct AssistantView: View {
                     }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                if activeBot != nil {
-                    Button {
-                        editingBot = true
-                        createBotOpen = true
-                    } label: {
-                        Image(systemName: "pencil")
-                    }
-                    .accessibilityLabel("Modifier le Bot")
-                } else {
-                    Button(action: startAskRelayChat) { Image(systemName: "square.and.pencil") }
-                        .accessibilityLabel("Nouvelle discussion")
-                        .disabled(busy)
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(action: startAskRelayChat) {
+                    Image(systemName: "square.and.pencil")
                 }
+                .accessibilityLabel("Nouvelle discussion")
+                .disabled(busy)
+                Menu {
+                    Button("Nouvelle discussion", action: startAskRelayChat)
+                        .disabled(busy)
+                    if activeBot != nil {
+                        Button("Modifier le Bot") {
+                            composerFocused = false
+                            editingBot = true
+                            createBotOpen = true
+                        }
+                    }
+                    Button("Discussions") {
+                        composerFocused = false
+                        historyOpen = true
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
+                .accessibilityLabel("Plus")
             }
         }
     }

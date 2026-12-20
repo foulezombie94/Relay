@@ -5,10 +5,23 @@ struct AskCreateBotSheet: View {
     var onCancel: () -> Void
     var onSave: (String, AskBotShape, AskBotColor) -> Void
 
-    @State private var name = ""
-    @State private var shape: AskBotShape = .pill
-    @State private var color: AskBotColor = .teal
+    @State private var name: String
+    @State private var shape: AskBotShape
+    @State private var color: AskBotColor
     @FocusState private var nameFocused: Bool
+
+    init(
+        existing: AskBot?,
+        onCancel: @escaping () -> Void,
+        onSave: @escaping (String, AskBotShape, AskBotColor) -> Void
+    ) {
+        self.existing = existing
+        self.onCancel = onCancel
+        self.onSave = onSave
+        _name = State(initialValue: existing?.name ?? "")
+        _shape = State(initialValue: existing?.shape ?? .pill)
+        _color = State(initialValue: existing?.color ?? .teal)
+    }
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
