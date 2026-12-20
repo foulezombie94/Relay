@@ -8,7 +8,13 @@ import { supabaseFetch } from "./fetch";
 import { nativeUserBearer } from "./native-bearer";
 export async function db() {
   const config = getSupabaseConfig();
-  const bearer = nativeUserBearer((await headers()).get("authorization"));
+  let authorization: string | null = null;
+  try {
+    authorization = (await headers()).get("authorization");
+  } catch {
+    /* Build-time evaluation has no request headers. */
+  }
+  const bearer = nativeUserBearer(authorization);
   // Native clients send the Supabase access token. RLS still uses that user JWT.
   if (bearer) {
     return createClient(config.url, config.key, {
