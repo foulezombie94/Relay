@@ -27,5 +27,15 @@ struct MainTabView: View {
         }
         .tint(RelayTheme.accent)
         .accessibilityIdentifier("main-tabs")
+        .onReceive(NotificationCenter.default.publisher(for: .relaySelectTab)) { note in
+            switch note.object as? String {
+            case "home": tab = .home
+            case "crm": tab = .crm
+            case "tasks": tab = .tasks
+            case "assistant": tab = .assistant
+            case "more": tab = .more
+            default: break
+            }
+        }
     }
 }

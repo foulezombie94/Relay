@@ -20,6 +20,7 @@ private struct AskStarter: Identifiable {
 struct AssistantView: View {
     let workspace: Workspace
     @EnvironmentObject private var deps: AppDependencies
+    @EnvironmentObject private var auth: AuthService
     @Environment(\.colorScheme) private var scheme
     @State private var conversations: [AssistantConversationSummary] = []
     @State private var conversationId: String?
@@ -28,6 +29,8 @@ struct AssistantView: View {
     @State private var busy = false
     @State private var configured = true
     @State private var historyOpen = false
+    @State private var sidebarSearch = ""
+    @State private var sidebarSearching = false
     @State private var expandedSteps: Set<String> = []
     @State private var startedAt: Date?
     @State private var sendTask: Task<Void, Never>?
@@ -42,6 +45,27 @@ struct AssistantView: View {
     ]
 
     var body: some View {
+        ZStack(alignment: .leading) {
+            chat
+                .offset(x: historyOpen ? 292 : 0)
+                .disabled(historyOpen)
+            if historyOpen {
+                Color.black.opacity(0.18)
+                    .ignoresSafeArea()
+                    .onTapGesture { closeSidebar() }
+                sidebar
+                    .frame(width: 312)
+                    .transition(.move(edge: .leading))
+            }
+        }
+        .animation(.easeOut(duration: 0.22), value: historyOpen)
+        .toolbar(historyOpen ? .hidden : .automatic, for: .tabBar)
+        .toolbar(historyOpen ? .hidden : .automatic, for: .navigationBar)
+        .task { await loadHistory() }
+        .accessibilityIdentifier("assistant-screen")
+    }
+
+    private var chat: some View {
         VStack(spacing: 0) {
             if !configured {
                 RelayEmptyState(title: "Ask Relay indisponible", detail: "L’assistant n’est pas configuré sur ce backend.")
@@ -77,7 +101,7 @@ struct AssistantView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { historyOpen = true } label: { Image(systemName: "line.3.horizontal") }
-                    .accessibilityLabel("Historique")
+                    .accessibilityLabel("Sidebar")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: newChat) { Image(systemName: "square.and.pencil") }
@@ -85,9 +109,6 @@ struct AssistantView: View {
                     .disabled(busy)
             }
         }
-        .sheet(isPresented: $historyOpen) { historySheet }
-        .task { await loadHistory() }
-        .accessibilityIdentifier("assistant-screen")
     }
 
     private var welcome: some View {
@@ -237,35 +258,141 @@ struct AssistantView: View {
         .padding(.bottom, 8)
     }
 
-    private var historySheet: some View {
-        NavigationStack {
-            List {
-                Button("Nouvelle discussion", action: {
-                    historyOpen = false
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Button {
+                    sidebarSearching.toggle()
+                    if !sidebarSearching { sidebarSearch = "" }
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .frame(width: 36, height: 36)
+                        .background(RelayTheme.surfaceSoft(scheme))
+                        .clipShape(Circle())
+                }
+                .accessibilityLabel("Rechercher")
+                Spacer()
+                Button {
+                    closeSidebar()
                     newChat()
-                })
-                Section("Récentes") {
-                    if conversations.isEmpty {
-                        Text("Aucune discussion pour le moment.").foregroundStyle(.secondary)
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .frame(width: 36, height: 36)
+                }
+                .accessibilityLabel("Nouvelle discussion")
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+            if sidebarSearching {
+                TextField("Rechercher une discussion", text: $sidebarSearch)
+                    .padding(.horizontal, 14)
+                    .frame(height: 40)
+                    .background(RelayTheme.surfaceSoft(scheme))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    sidebarTab("Accueil", icon: "square.grid.2x2", tab: "home")
+                    sidebarTab("CRM", icon: "person.2", tab: "crm")
+                    sidebarTab("Tâches", icon: "checkmark.square", tab: "tasks")
+                    sidebarTab("Ask Relay", icon: "sparkles", tab: "assistant")
+                    sidebarTab("Plus", icon: "ellipsis", tab: "more")
+                    Text("Récentes")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(RelayTheme.muted(scheme))
+                        .padding(.horizontal, 18)
+                        .padding(.top, 16)
+                        .padding(.bottom, 6)
+                    if filteredConversations.isEmpty {
+                        Text("Aucune discussion")
+                            .foregroundStyle(RelayTheme.muted(scheme))
+                            .padding(.horizontal, 18)
                     }
-                    ForEach(conversations) { conversation in
+                    ForEach(filteredConversations) { conversation in
                         Button {
-                            historyOpen = false
+                            closeSidebar()
                             Task { await openConversation(conversation.id) }
                         } label: {
                             Text(conversation.title ?? "Discussion")
+                                .lineLimit(1)
                                 .foregroundStyle(RelayTheme.ink(scheme))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 11)
                         }
                     }
                 }
+                .padding(.top, 12)
             }
-            .relayNavigationBar("Discussions")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Fermer") { historyOpen = false }
+            HStack(spacing: 10) {
+                Text(accountInitial)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(RelayTheme.accent)
+                    .clipShape(Circle())
+                Button {
+                    closeSidebar()
+                    NotificationCenter.default.post(name: .relaySelectTab, object: "more")
+                } label: {
+                    Image(systemName: "gearshape")
+                        .frame(width: 36, height: 36)
+                        .background(RelayTheme.surfaceSoft(scheme))
+                        .clipShape(Circle())
+                }
+                .accessibilityLabel("Paramètres")
+                Spacer()
+                Button {
+                    closeSidebar()
+                    newChat()
+                } label: {
+                    Label("Ask Relay", systemImage: "square.and.pencil")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(height: 40)
+                        .background(RelayTheme.ink(scheme))
+                        .foregroundStyle(RelayTheme.surface(scheme))
+                        .clipShape(Capsule())
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
+        .background(RelayTheme.surface(scheme).ignoresSafeArea())
+        .accessibilityIdentifier("ask-sidebar")
+    }
+
+    private func sidebarTab(_ title: String, icon: String, tab: String) -> some View {
+        Button {
+            closeSidebar()
+            NotificationCenter.default.post(name: .relaySelectTab, object: tab)
+        } label: {
+            Label(title, systemImage: icon)
+                .font(.body)
+                .foregroundStyle(RelayTheme.ink(scheme))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 11)
+        }
+    }
+
+    private var filteredConversations: [AssistantConversationSummary] {
+        let query = sidebarSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return conversations }
+        return conversations.filter { ($0.title ?? "").localizedCaseInsensitiveContains(query) }
+    }
+
+    private var accountInitial: String {
+        let email = auth.session?.user.email ?? workspace.name
+        return String(email.prefix(1)).uppercased()
+    }
+
+    private func closeSidebar() {
+        historyOpen = false
+        sidebarSearching = false
+        sidebarSearch = ""
     }
 
     private var canSend: Bool {

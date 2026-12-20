@@ -20,4 +20,5 @@ struct RelayApp: App {
 
 extension Notification.Name {
     static let relayDeepLink = Notification.Name("relayDeepLink")
+    static let relaySelectTab = Notification.Name("relaySelectTab")
 }
