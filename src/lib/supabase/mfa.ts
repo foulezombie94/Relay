@@ -32,6 +32,19 @@ export async function secondFactorPending(client: SupabaseClient, user: User) {
   const {
     data: { session },
   } = await client.auth.getSession();
-  if (!session || session.user?.id !== user.id) return true;
-  return tokenClaim(session.access_token, "aal") !== "aal2";
+  if (session?.user?.id === user.id) return tokenClaim(session.access_token, "aal") !== "aal2";
+  // Cookie-less native clients have no stored session; getUser() already validated the JWT.
+  const bearer = await nativeBearerFromRequest();
+  if (!bearer) return true;
+  return tokenClaim(bearer, "aal") !== "aal2";
+}
+
+async function nativeBearerFromRequest() {
+  try {
+    const { headers } = await import("next/headers");
+    const { nativeUserBearer } = await import("./native-bearer");
+    return nativeUserBearer((await headers()).get("authorization"));
+  } catch {
+    return undefined;
+  }
 }

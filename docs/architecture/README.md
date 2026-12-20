@@ -82,6 +82,8 @@ Le contexte d’espace de l’interface figure dans le paramètre `workspace` de
 
 `src/lib/api/context.ts` vérifie l'utilisateur et son membership actuel, puis la capacité d'écriture. Les lectures avec ce client restent soumises à RLS. Ne pas remplacer cette chaîne par une clé privilégiée pour une opération utilisateur.
 
+Les clients natifs (application iOS) envoient `Authorization: Bearer <access_token Supabase>`. `src/lib/supabase/server.ts` construit alors un client utilisateur avec ce JWT, sans cookie. `getUser()`, la MFA (`aal2`), le membership et RLS restent obligatoires. Les clés `zk_`, Zapier et MCP ne passent pas par cet adaptateur.
+
 ### Lecture et écriture d'une fiche
 
 `src/app/app/[section]/page.tsx` sélectionne l'écran ; `src/components/pages/records.tsx` et `record-details.tsx` composent les composants de `records/`. Les providers gèrent les appels et le cache React Query. Les routes `src/app/api/[workspace]/[resource]/route.ts` et `context/route.ts` utilisent `src/lib/api/` et les fonctions PostgreSQL.

@@ -31,3 +31,9 @@ work-integration-patch.sql
 
 # Ask Zyliad benchmark reports (contain model outputs).
 scripts/benchmark/results/
+
+# Native iOS build products
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/.build/
+*.xcuserstate
