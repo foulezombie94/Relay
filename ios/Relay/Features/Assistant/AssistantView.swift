@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private struct ChatTurn: Identifiable, Equatable {
     var id: String
@@ -13,7 +14,6 @@ private struct ChatTurn: Identifiable, Equatable {
 private struct AskStarter: Identifiable {
     var id: String { label }
     var label: String
-    var icon: String
     var prompt: String
 }
 
@@ -30,13 +30,15 @@ struct AssistantView: View {
     @State private var historyOpen = false
     @State private var expandedSteps: Set<String> = []
     @State private var startedAt: Date?
+    @State private var sendTask: Task<Void, Never>?
+    @State private var copied = false
     @FocusState private var composerFocused: Bool
 
     private let starters: [AskStarter] = [
-        .init(label: "Préparer un rendez-vous", icon: "calendar", prompt: "Prépare mon prochain rendez-vous à partir des notes, réunions et engagements accessibles. Donne le contexte, les questions à poser et les points à vérifier. Cite les sources et reste en lecture seule."),
-        .init(label: "Faire le point client", icon: "person.2", prompt: "Aide-moi à faire le point sur un client : informations documentées, échanges récents, engagements et prochaines étapes à envisager. Cite les sources et reste en lecture seule."),
-        .init(label: "Analyser mon pipeline", icon: "chart.bar", prompt: "Analyse mon pipeline commercial accessible : opportunités, étapes, échéances et points de vigilance. Cite les sources, sépare les devises, indique les limites des données et reste en lecture seule."),
-        .init(label: "Résumer mes échanges", icon: "text.bubble", prompt: "Résume mes échanges récents accessibles, les décisions et les engagements à vérifier. Cite les sources, précise les incertitudes et reste en lecture seule."),
+        .init(label: "Préparer un rendez-vous", prompt: "Prépare mon prochain rendez-vous à partir des notes, réunions et engagements accessibles. Donne le contexte, les questions à poser et les points à vérifier. Cite les sources et reste en lecture seule."),
+        .init(label: "Faire le point client", prompt: "Aide-moi à faire le point sur un client : informations documentées, échanges récents, engagements et prochaines étapes à envisager. Cite les sources et reste en lecture seule."),
+        .init(label: "Analyser mon pipeline", prompt: "Analyse mon pipeline commercial accessible : opportunités, étapes, échéances et points de vigilance. Cite les sources, sépare les devises, indique les limites des données et reste en lecture seule."),
+        .init(label: "Résumer mes échanges", prompt: "Résume mes échanges récents accessibles, les décisions et les engagements à vérifier. Cite les sources, précise les incertitudes et reste en lecture seule."),
     ]
 
     var body: some View {
@@ -49,14 +51,14 @@ struct AssistantView: View {
                         if turns.isEmpty {
                             welcome
                         } else {
-                            LazyVStack(alignment: .leading, spacing: 18) {
+                            LazyVStack(alignment: .leading, spacing: 22) {
                                 ForEach(turns) { turn in
-                                    turnView(turn)
-                                        .id(turn.id)
+                                    turnView(turn).id(turn.id)
                                 }
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 18)
+                            .padding(.horizontal, 18)
+                            .padding(.top, 12)
+                            .padding(.bottom, 18)
                         }
                     }
                     .scrollDismissesKeyboard(.interactively)
@@ -66,14 +68,15 @@ struct AssistantView: View {
                         }
                     }
                 }
+                if turns.isEmpty { starterRow }
                 composer
             }
         }
-        .relayScreen()
+        .background(RelayTheme.surface(scheme).ignoresSafeArea())
         .relayNavigationBar("Ask Relay")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { historyOpen = true } label: { Image(systemName: "clock.arrow.circlepath") }
+                Button { historyOpen = true } label: { Image(systemName: "line.3.horizontal") }
                     .accessibilityLabel("Historique")
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -88,206 +91,170 @@ struct AssistantView: View {
     }
 
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Spacer(minLength: 36)
-            Image(systemName: "sparkles")
-                .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(RelayTheme.accent)
-                .frame(width: 56, height: 56)
-                .background(RelayTheme.accent.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        VStack(spacing: 10) {
+            Spacer(minLength: 120)
             Text("Que faisons-nous avancer aujourd’hui ?")
-                .font(.title2.weight(.semibold))
-            VStack(spacing: 8) {
+                .font(.title3.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Text("Posez une question sur vos fiches, engagements ou réunions.")
+                .font(.subheadline)
+                .foregroundStyle(RelayTheme.muted(scheme))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 28)
+    }
+
+    private var starterRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
                 ForEach(starters) { starter in
                     Button {
                         input = starter.prompt
                         send()
                     } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: starter.icon)
-                                .foregroundStyle(RelayTheme.accent)
-                                .frame(width: 22)
-                            Text(starter.label)
-                                .foregroundStyle(RelayTheme.ink(scheme))
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(RelayTheme.muted(scheme))
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 48)
-                        .background(RelayTheme.surface(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(RelayTheme.border(scheme), lineWidth: 1)
-                        )
+                        Text(starter.label)
+                            .font(.subheadline)
+                            .foregroundStyle(RelayTheme.ink(scheme))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .background(RelayTheme.surfaceSoft(scheme))
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .disabled(busy)
                 }
             }
+            .padding(.horizontal, 16)
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 8)
     }
 
     @ViewBuilder
     private func turnView(_ turn: ChatTurn) -> some View {
         if turn.role == "user" {
             HStack {
-                Spacer(minLength: 48)
+                Spacer(minLength: 56)
                 Text(turn.text)
                     .font(.body)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(RelayTheme.accent.opacity(scheme == .dark ? 0.28 : 0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(scheme == .dark ? Color.white.opacity(0.12) : Color(red: 0.93, green: 0.93, blue: 0.94))
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 if !turn.steps.isEmpty || (busy && turn.id == turns.last?.id) {
-                    activity(turn)
+                    thinking(turn)
                 }
                 if !turn.text.isEmpty {
                     Text(turn.text)
                         .font(.body)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                } else if turn.failed {
-                    Text("Cette réponse n’a pas été terminée. Relancez la question.")
-                        .font(.subheadline)
-                        .foregroundStyle(RelayTheme.muted(scheme))
                 }
-                if !turn.sources.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(turn.sources) { source in
-                                Text(source.label ?? source.type ?? "Source")
-                                    .font(.caption)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(RelayTheme.surface(scheme))
-                                    .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(RelayTheme.border(scheme), lineWidth: 1))
-                            }
+                if !turn.text.isEmpty && !(busy && turn.id == turns.last?.id) {
+                    HStack(spacing: 16) {
+                        Button {
+                            UIPasteboard.general.string = turn.text
+                            copied = true
+                        } label: {
+                            Image(systemName: copied ? "checkmark" : "doc.on.doc")
                         }
+                        .accessibilityLabel("Copier")
                     }
+                    .font(.body)
+                    .foregroundStyle(RelayTheme.muted(scheme))
                 }
             }
         }
     }
 
-    private func activity(_ turn: ChatTurn) -> some View {
+    private func thinking(_ turn: ChatTurn) -> some View {
         let active = busy && turn.id == turns.last?.id
-        let expanded = expandedSteps.contains(turn.id) || active
+        let expanded = expandedSteps.contains(turn.id)
         return VStack(alignment: .leading, spacing: 8) {
             Button {
-                if expandedSteps.contains(turn.id) { expandedSteps.remove(turn.id) }
-                else { expandedSteps.insert(turn.id) }
+                if expanded { expandedSteps.remove(turn.id) } else { expandedSteps.insert(turn.id) }
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     if active {
-                        ProgressView().controlSize(.small)
+                        ShimmerLabel(text: activityLabel(turn, active: true))
                     } else {
-                        Image(systemName: turn.failed ? "exclamationmark.circle" : "checkmark.circle")
-                            .foregroundStyle(turn.failed ? RelayTheme.danger : RelayTheme.accent)
-                    }
-                    Text(activityLabel(turn, active: active))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(RelayTheme.ink(scheme))
-                    if let detail = activityDetail(turn, active: active) {
-                        Text(detail)
-                            .font(.caption)
+                        Text(activityLabel(turn, active: false))
+                            .font(.subheadline)
                             .foregroundStyle(RelayTheme.muted(scheme))
-                            .lineLimit(1)
                     }
-                    Spacer()
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(RelayTheme.muted(scheme))
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
             }
             .buttonStyle(.plain)
+            if active, let detail = turn.steps.last(where: { $0.status == "running" })?.label {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(RelayTheme.muted(scheme))
+            }
             if expanded {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     ForEach(turn.steps) { step in
-                        HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: step.status == "running" ? "circle.dotted" : step.status == "error" ? "exclamationmark.triangle" : "checkmark")
-                                .font(.caption)
-                                .foregroundStyle(step.status == "error" ? RelayTheme.danger : RelayTheme.accent)
-                                .frame(width: 16)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(step.label).font(.caption.weight(.semibold))
-                                if let detail = step.detail, !detail.isEmpty {
-                                    Text(detail).font(.caption2).foregroundStyle(RelayTheme.muted(scheme))
-                                }
-                            }
-                        }
+                        Text(step.detail?.isEmpty == false ? "\(step.label) · \(step.detail ?? "")" : step.label)
+                            .font(.footnote)
+                            .foregroundStyle(RelayTheme.muted(scheme))
                     }
                 }
-                .padding(.leading, 4)
+                .padding(.leading, 2)
             }
         }
-        .padding(12)
-        .background(RelayTheme.surface(scheme))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(RelayTheme.border(scheme), lineWidth: 1)
-        )
     }
 
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 10) {
+        HStack(alignment: .bottom, spacing: 8) {
             TextField("Demander à Relay", text: $input, axis: .vertical)
                 .lineLimit(1...6)
                 .focused($composerFocused)
                 .textInputAutocapitalization(.sentences)
                 .autocorrectionDisabled()
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-            Button(action: send) {
-                Image(systemName: "arrow.up")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(canSend ? RelayTheme.accent : RelayTheme.accent.opacity(0.35))
+                .padding(.leading, 16)
+                .padding(.vertical, 12)
+            Button(action: composerAction) {
+                Image(systemName: busy ? "stop.fill" : "arrow.up")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 32, height: 32)
+                    .background(composerButtonColor)
                     .clipShape(Circle())
             }
-            .disabled(!canSend)
-            .accessibilityLabel("Envoyer")
+            .disabled(!busy && !canSend)
+            .accessibilityLabel(busy ? "Arrêter" : "Envoyer")
             .padding(.trailing, 6)
             .padding(.bottom, 6)
         }
-        .background(RelayTheme.surface(scheme))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(RelayTheme.border(scheme), lineWidth: 1)
-        )
+        .background(RelayTheme.surfaceSoft(scheme))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.bottom, 8)
     }
 
     private var historySheet: some View {
         NavigationStack {
             List {
-                if conversations.isEmpty {
-                    Text("Aucune discussion pour le moment.").foregroundStyle(.secondary)
-                }
-                ForEach(conversations) { conversation in
-                    Button {
-                        historyOpen = false
-                        Task { await openConversation(conversation.id) }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
+                Button("Nouvelle discussion", action: {
+                    historyOpen = false
+                    newChat()
+                })
+                Section("Récentes") {
+                    if conversations.isEmpty {
+                        Text("Aucune discussion pour le moment.").foregroundStyle(.secondary)
+                    }
+                    ForEach(conversations) { conversation in
+                        Button {
+                            historyOpen = false
+                            Task { await openConversation(conversation.id) }
+                        } label: {
                             Text(conversation.title ?? "Discussion")
-                            if let updated = conversation.updated_at {
-                                Text(updated).font(.caption).foregroundStyle(.secondary)
-                            }
+                                .foregroundStyle(RelayTheme.ink(scheme))
                         }
                     }
                 }
@@ -305,8 +272,21 @@ struct AssistantView: View {
         !busy && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    private var composerButtonColor: Color {
+        (busy || canSend) ? RelayTheme.ink(scheme) : RelayTheme.ink(scheme).opacity(0.28)
+    }
+
+    private func composerAction() {
+        if busy { stop() } else { send() }
+    }
+
     private func activityLabel(_ turn: ChatTurn, active: Bool) -> String {
-        if !active { return turn.failed ? "Échec" : elapsedLabel(turn.elapsedMs) }
+        if !active {
+            if turn.failed { return "Réflexion interrompue" }
+            guard let ms = turn.elapsedMs, ms > 0 else { return "Réfléchi" }
+            let seconds = max(1, Int((ms / 1000).rounded()))
+            return "Réfléchi pendant \(seconds) s"
+        }
         if !turn.text.isEmpty { return "Rédaction" }
         let running = turn.steps.last(where: { $0.status == "running" })
         if running?.id.hasPrefix("tool-") == true { return "Recherche" }
@@ -314,23 +294,18 @@ struct AssistantView: View {
         return "Réflexion"
     }
 
-    private func activityDetail(_ turn: ChatTurn, active: Bool) -> String? {
-        if active { return turn.steps.last(where: { $0.status == "running" })?.label }
-        guard !turn.steps.isEmpty else { return nil }
-        return "\(turn.steps.count) étape\(turn.steps.count > 1 ? "s" : "")"
-    }
-
-    private func elapsedLabel(_ ms: Double?) -> String {
-        guard let ms, ms > 0 else { return "Terminé" }
-        let seconds = Int((ms / 1000).rounded())
-        return seconds < 60 ? "Terminé en \(seconds) s" : "Terminé en \(seconds / 60) min"
-    }
-
     private func newChat() {
+        stop()
         conversationId = nil
         turns = []
         input = ""
         expandedSteps = []
+    }
+
+    private func stop() {
+        sendTask?.cancel()
+        sendTask = nil
+        busy = false
     }
 
     private func loadHistory() async {
@@ -364,19 +339,26 @@ struct AssistantView: View {
         let message = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !busy else { return }
         busy = true
+        copied = false
         input = ""
         composerFocused = false
         startedAt = Date()
-        let userId = UUID().uuidString
         let assistantId = UUID().uuidString
-        turns.append(ChatTurn(id: userId, role: "user", text: message, steps: [], sources: [], elapsedMs: nil, failed: false))
+        turns.append(ChatTurn(id: UUID().uuidString, role: "user", text: message, steps: [], sources: [], elapsedMs: nil, failed: false))
         turns.append(ChatTurn(id: assistantId, role: "assistant", text: "", steps: [], sources: [], elapsedMs: nil, failed: false))
-        expandedSteps.insert(assistantId)
-        Task {
-            defer { busy = false }
+        sendTask = Task {
+            defer {
+                busy = false
+                sendTask = nil
+            }
             do {
                 try await deps.api.ask(workspace: workspace.id, message: message, conversationId: conversationId) { event in
                     apply(event, assistantId: assistantId)
+                }
+            } catch is CancellationError {
+                updateAssistant(assistantId) { turn in
+                    turn.failed = true
+                    if turn.text.isEmpty { turn.text = "Réponse arrêtée." }
                 }
             } catch {
                 updateAssistant(assistantId) { turn in
@@ -418,7 +400,6 @@ struct AssistantView: View {
                 turn.elapsedMs = event.message?.elapsed_ms ?? turn.elapsedMs
                 turn.failed = false
             }
-            expandedSteps.remove(assistantId)
         case "error":
             updateAssistant(assistantId) { turn in
                 turn.failed = true
@@ -432,5 +413,30 @@ struct AssistantView: View {
     private func updateAssistant(_ id: String, mutate: (inout ChatTurn) -> Void) {
         guard let index = turns.firstIndex(where: { $0.id == id }) else { return }
         mutate(&turns[index])
+    }
+}
+
+private struct ShimmerLabel: View {
+    let text: String
+    @State private var phase: CGFloat = -0.6
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .overlay {
+                LinearGradient(
+                    colors: [.clear, Color.primary.opacity(0.85), .clear],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .offset(x: phase * 90)
+                .mask(Text(text).font(.subheadline))
+            }
+            .onAppear {
+                withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) {
+                    phase = 1.2
+                }
+            }
     }
 }
