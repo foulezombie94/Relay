@@ -114,6 +114,7 @@ struct AssistantView: View {
         .onAppear { publishTabBarHidden() }
         .onChange(of: historyOpen) { _, _ in publishTabBarHidden() }
         .onChange(of: settingsOpen) { _, _ in publishTabBarHidden() }
+        .onChange(of: composerFocused) { _, _ in publishTabBarHidden() }
         .onDisappear {
             NotificationCenter.default.post(name: .relayTabBarHidden, object: false)
         }
@@ -175,12 +176,15 @@ struct AssistantView: View {
                 }
             }
         }
-        .padding(.bottom, historyOpen || settingsOpen ? 0 : 54)
+        .padding(.bottom, historyOpen || settingsOpen || composerFocused ? 0 : 54)
         .background(RelayTheme.surface(scheme).ignoresSafeArea())
         .relayNavigationBar(activeBot == nil ? "Ask Relay" : "")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { historyOpen = true } label: { Image(systemName: "line.3.horizontal") }
+                Button {
+                    composerFocused = false
+                    historyOpen = true
+                } label: { Image(systemName: "line.3.horizontal") }
                     .accessibilityLabel("Sidebar")
             }
             if let activeBot {
@@ -337,47 +341,71 @@ struct AssistantView: View {
     }
 
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            Button {
-                composerFocused = true
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(RelayTheme.ink(scheme))
-                    .frame(width: 32, height: 32)
-                    .background(RelayTheme.ink(scheme).opacity(0.06))
-                    .clipShape(Circle())
+        VStack(alignment: .leading, spacing: composerFocused ? 8 : 0) {
+            HStack(alignment: .bottom, spacing: 8) {
+                if !composerFocused { composerPlus }
+                composerField
+                if !composerFocused { composerSend }
             }
-            .accessibilityLabel("Écrire")
-            .padding(.leading, 8)
-            .padding(.bottom, 6)
-            TextField("Demander à…", text: $input, axis: .vertical)
-                .lineLimit(1...6)
-                .focused($composerFocused)
-                .textInputAutocapitalization(.sentences)
-                .autocorrectionDisabled()
-                .padding(.vertical, 12)
-            Button(action: composerAction) {
-                Image(systemName: busy ? "stop.fill" : "arrow.up")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 32, height: 32)
-                    .background(composerButtonColor)
-                    .clipShape(Circle())
+            .padding(.horizontal, composerFocused ? 16 : 8)
+            .padding(.top, composerFocused ? 12 : 0)
+            if composerFocused {
+                HStack {
+                    composerPlus
+                    Spacer(minLength: 0)
+                    composerSend
+                }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 8)
             }
-            .disabled(!busy && !canSend)
-            .accessibilityLabel(busy ? "Arrêter" : "Envoyer")
-            .padding(.trailing, 6)
-            .padding(.bottom, 6)
         }
         .background(scheme == .dark ? Color.white.opacity(0.08) : Color(red: 0.96, green: 0.96, blue: 0.97))
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: composerFocused ? 28 : 26, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
+            RoundedRectangle(cornerRadius: composerFocused ? 28 : 26, style: .continuous)
                 .stroke(RelayTheme.ink(scheme).opacity(0.06), lineWidth: 1)
         }
         .padding(.horizontal, 12)
         .padding(.top, 4)
+        .animation(.easeOut(duration: 0.18), value: composerFocused)
+    }
+
+    private var composerField: some View {
+        TextField("Demander à…", text: $input, axis: .vertical)
+            .lineLimit(1...6)
+            .focused($composerFocused)
+            .textInputAutocapitalization(.sentences)
+            .autocorrectionDisabled()
+            .padding(.vertical, composerFocused ? 2 : 12)
+    }
+
+    private var composerPlus: some View {
+        Button {
+            composerFocused = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(RelayTheme.ink(scheme))
+                .frame(width: 32, height: 32)
+                .background(RelayTheme.ink(scheme).opacity(0.06))
+                .clipShape(Circle())
+        }
+        .accessibilityLabel("Écrire")
+        .padding(.bottom, composerFocused ? 0 : 6)
+    }
+
+    private var composerSend: some View {
+        Button(action: composerAction) {
+            Image(systemName: busy ? "stop.fill" : "arrow.up")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color.white)
+                .frame(width: 32, height: 32)
+                .background(composerButtonColor)
+                .clipShape(Circle())
+        }
+        .disabled(!busy && !canSend)
+        .accessibilityLabel(busy ? "Arrêter" : "Envoyer")
+        .padding(.bottom, composerFocused ? 0 : 6)
     }
 
     private var sidebar: some View {
@@ -506,7 +534,7 @@ struct AssistantView: View {
 
     private func sidebarTab(_ title: String, icon: String, tab: String) -> some View {
         Button {
-            closeSidebar()
+            closeSidebar(focusComposer: false)
             NotificationCenter.default.post(name: .relaySelectTab, object: tab)
         } label: {
             HStack(spacing: 16) {
@@ -550,14 +578,23 @@ struct AssistantView: View {
     }
 
     private func publishTabBarHidden() {
-        NotificationCenter.default.post(name: .relayTabBarHidden, object: historyOpen || settingsOpen)
+        NotificationCenter.default.post(name: .relayTabBarHidden, object: historyOpen || settingsOpen || composerFocused)
     }
 
-    private func closeSidebar() {
+    private func closeSidebar(focusComposer: Bool = true) {
         historyOpen = false
         sidebarSearching = false
         sidebarSearch = ""
         accountMenuOpen = false
+        guard focusComposer else {
+            composerFocused = false
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
+            guard !historyOpen else { return }
+            composerFocused = true
+        }
     }
 
     private var canSend: Bool {
