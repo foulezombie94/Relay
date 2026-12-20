@@ -21,6 +21,7 @@
 		7414AD311C6B3DBCEB1EF200 /* RelayAPIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19869090627E21F2EF24C23D /* RelayAPIErrorTests.swift */; };
 		83A8BA29AC759A450A261572 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 359767A5465051721E7F2076 /* Assets.xcassets */; };
 		85DFD0F29DFF7BDD9E6BA6F5 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88ADF97B1C5142DF422D9965 /* AssistantView.swift */; };
+		89EA24C90E0DC82DD92DF9B6 /* WorkspacePages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862DBEF5002DFE8534CFAD86 /* WorkspacePages.swift */; };
 		9A4BB634D3E171AD7A825B65 /* RelayUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7A997B5D969E134813EF8 /* RelayUITests.swift */; };
 		A76FC6320BBC5025E91C76BD /* RelayCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2AA82B9F70AD02B9F1ACCB2 /* RelayCache.swift */; };
 		B1BDB8ACCABD27797510C8B8 /* RelayAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE42985F6A708666448D05D /* RelayAPIClient.swift */; };
@@ -66,6 +67,7 @@
 		68A0B68B264652074522446B /* RelayConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayConfig.swift; sourceTree = "<group>"; };
 		75C54FA6D0E67AA81510F66A /* RelayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayApp.swift; sourceTree = "<group>"; };
 		78E3AAA9D17440E2BC308FC0 /* RelayUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RelayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		862DBEF5002DFE8534CFAD86 /* WorkspacePages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePages.swift; sourceTree = "<group>"; };
 		86950B226A5AAF7358E626C2 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		88ADF97B1C5142DF422D9965 /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
 		9B014A02043C9344FC8566F8 /* CRMHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CRMHubView.swift; sourceTree = "<group>"; };
@@ -101,6 +103,7 @@
 				FCA4DF515A475F2BB3AB0F85 /* Auth */,
 				0C797C29A8842F5CE5ABEF49 /* CRM */,
 				69C3C27B621A617FD0D23B72 /* Dashboard */,
+				A94F3DE15B9C1E9C1DCA1BB1 /* Pages */,
 				F7AFDB79684B061A3426FC96 /* Search */,
 				8E19EBFC0B4A4DFCADB74E58 /* Settings */,
 			);
@@ -214,6 +217,14 @@
 				65379796B09A77E2192F9525 /* RootView.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		A94F3DE15B9C1E9C1DCA1BB1 /* Pages */ = {
+			isa = PBXGroup;
+			children = (
+				862DBEF5002DFE8534CFAD86 /* WorkspacePages.swift */,
+			);
+			path = Pages;
 			sourceTree = "<group>";
 		};
 		C52F87F100EAF9D7C65F5494 /* RelayUITests */ = {
@@ -429,6 +440,7 @@
 				B589BB0E33B0289977120CFD /* ResourceListView.swift in Sources */,
 				C97A25C354C7EF831478ED6E /* RootView.swift in Sources */,
 				C9C3B840CA97520CA05EBE05 /* SearchView.swift in Sources */,
+				89EA24C90E0DC82DD92DF9B6 /* WorkspacePages.swift in Sources */,
 				4FF87D7EB5D05F2704B30F73 /* WorkspacePickerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

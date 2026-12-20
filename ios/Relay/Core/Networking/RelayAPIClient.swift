@@ -70,6 +70,42 @@ actor RelayAPIClient {
         try await get("/api/\(workspace)/notifications")
     }
 
+    func prioritiesBoard(workspace: String) async throws -> PriorityResponse {
+        try await get("/api/\(workspace)/priorities")
+    }
+
+    func salesReport(workspace: String) async throws -> SalesReportWrap {
+        try await get("/api/\(workspace)/reports")
+    }
+
+    func dashboardBoard(workspace: String) async throws -> JSONValue {
+        try await get("/api/\(workspace)/reports/dashboard")
+    }
+
+    func skills(workspace: String) async throws -> SkillListResponse {
+        try await get("/api/\(workspace)/skills")
+    }
+
+    func trash(workspace: String) async throws -> TrashResponse {
+        try await get("/api/\(workspace)/trash")
+    }
+
+    func connections(workspace: String) async throws -> ConnectionList {
+        try await get("/api/\(workspace)/connections")
+    }
+
+    func duplicates(workspace: String) async throws -> DuplicateListResponse {
+        try await get("/api/\(workspace)/duplicates")
+    }
+
+    func team(workspace: String) async throws -> TeamListResponse {
+        try await get("/api/\(workspace)/team")
+    }
+
+    func automation(workspace: String) async throws -> PageResponse<ResourceRow> {
+        try await get("/api/\(workspace)/automation")
+    }
+
     func assistantConversations(workspace: String) async throws -> AssistantListResponse {
         try await get("/api/\(workspace)/assistant")
     }

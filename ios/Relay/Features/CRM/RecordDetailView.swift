@@ -4,7 +4,7 @@ struct RecordDetailView: View {
     let workspace: Workspace
     let record: CrmRecord
     @EnvironmentObject private var deps: AppDependencies
-    @State private var contextJSON = ""
+    @State private var contextSections: [(String, [String])] = []
     @State private var attributes: [AttributeDefinition] = []
     @State private var error: String?
     @State private var editing = false
@@ -47,9 +47,16 @@ struct RecordDetailView: View {
                 RelayCard {
                     VStack(alignment: .leading, spacing: RelayTheme.spacingS) {
                         RelaySectionHeader(title: "Contexte client")
-                        Text(contextJSON.isEmpty ? "Chargement du contexte…" : contextJSON)
-                            .font(.footnote)
-                            .textSelection(.enabled)
+                        if contextSections.isEmpty {
+                            Text("Chargement du contexte…").foregroundStyle(.secondary)
+                        } else {
+                            ForEach(contextSections, id: \.0) { section in
+                                Text(section.0).font(.subheadline.weight(.semibold))
+                                ForEach(section.1, id: \.self) { line in
+                                    Text(line).font(.footnote)
+                                }
+                            }
+                        }
                     }
                 }
                 if let error { Text(error).foregroundStyle(RelayTheme.danger) }
@@ -85,12 +92,35 @@ struct RecordDetailView: View {
             )
             attributes = page.data
             let context = try await deps.api.context(workspace: workspace.id, recordId: record.id)
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            contextJSON = String(data: try encoder.encode(context), encoding: .utf8) ?? ""
+            contextSections = Self.sections(from: context)
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    private static func sections(from value: JSONValue) -> [(String, [String])] {
+        guard let object = value.objectValue else { return [("Contexte", [value.stringValue ?? "Aucun détail"])] }
+        return object.keys.sorted().compactMap { key in
+            let lines = lines(from: object[key])
+            return lines.isEmpty ? nil : (key.replacingOccurrences(of: "_", with: " ").capitalized, lines)
+        }
+    }
+
+    private static func lines(from value: JSONValue?) -> [String] {
+        guard let value else { return [] }
+        if let text = value.stringValue, !text.isEmpty { return [text] }
+        if let array = value.arrayValue {
+            return array.prefix(8).compactMap { item in
+                item["title"]?.stringValue ?? item["display_name"]?.stringValue ?? item["content"]?.stringValue ?? item.stringValue
+            }
+        }
+        if let object = value.objectValue {
+            return object.keys.sorted().prefix(8).compactMap { key in
+                guard let text = object[key]?.stringValue, !text.isEmpty else { return nil }
+                return "\(key) : \(text)"
+            }
+        }
+        return []
     }
 
     private func save() async {

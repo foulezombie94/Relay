@@ -39,6 +39,18 @@ enum JSONValue: Codable, Hashable, Sendable {
         default: nil
         }
     }
+
+    var objectValue: [String: JSONValue]? {
+        if case .object(let value) = self { return value }
+        return nil
+    }
+
+    var arrayValue: [JSONValue]? {
+        if case .array(let value) = self { return value }
+        return nil
+    }
+
+    subscript(_ key: String) -> JSONValue? { objectValue?[key] }
 }
 
 struct RelayUser: Codable, Hashable, Sendable {
@@ -198,6 +210,110 @@ struct AssistantEvent: Codable, Sendable {
     var title: String?
 }
 
+struct SkillSummary: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var name: String
+    var description: String?
+    var status: String?
+    var visibility: String?
+    var enabled: Bool?
+    var category: String?
+}
+
+struct SkillListResponse: Codable, Sendable {
+    var data: [SkillSummary]?
+}
+
+struct ConnectionItem: Codable, Hashable, Identifiable, Sendable {
+    var provider: String
+    var name: String?
+    var status: String?
+    var email: String?
+    var description: String?
+    var configured: Bool?
+    var id: String { provider }
+}
+
+struct ConnectionList: Codable, Sendable {
+    var data: [ConnectionItem]?
+}
+
+struct DuplicateSide: Codable, Hashable, Sendable {
+    var id: String?
+    var display_name: String?
+}
+
+struct DuplicatePairRow: Codable, Hashable, Identifiable, Sendable {
+    var key: String
+    var a: DuplicateSide?
+    var b: DuplicateSide?
+    var strength: String?
+    var reasons: [String]?
+    var id: String { key }
+}
+
+struct DuplicateListResponse: Codable, Sendable {
+    var data: [DuplicatePairRow]?
+    var total: Int?
+}
+
+struct TeamMember: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var display_name: String?
+    var role: String?
+    var user_id: String?
+}
+
+struct TeamListResponse: Codable, Sendable {
+    var data: [TeamMember]?
+    var count: Int?
+}
+
+struct PrioritySignal: Codable, Hashable, Sendable {
+    var code: String?
+    var label: String?
+}
+
+struct PriorityItem: Codable, Hashable, Identifiable, Sendable {
+    var record: CrmRecord?
+    var score: Double?
+    var signals: [PrioritySignal]?
+    var id: String { record?.id ?? UUID().uuidString }
+}
+
+struct PriorityResponse: Codable, Sendable {
+    var data: [PriorityItem]?
+    var matching: Int?
+    var without_next_action: Int?
+}
+
+struct SalesReportWrap: Codable, Sendable {
+    var data: JSONValue?
+}
+
+struct DashboardTile: Codable, Hashable, Identifiable, Sendable {
+    var title: String?
+    var name: String?
+    var value: JSONValue?
+    var total: JSONValue?
+    var id: String { title ?? name ?? UUID().uuidString }
+}
+
+struct DashboardPayload: Codable, Sendable {
+    var name: String?
+    var tiles: [DashboardTile]?
+}
+
+struct DashboardWrap: Codable, Sendable {
+    var data: DashboardPayload?
+}
+
+struct TrashResponse: Codable, Sendable {
+    var data: [CrmRecord]
+    var count: Int?
+    var retention_days: Int?
+}
+
 enum SyncState: String, Codable, Sendable {
     case synced, pending, syncing, failed, conflict
 }
@@ -291,6 +407,7 @@ enum RelayDestination: String, CaseIterable, Identifiable, Hashable {
         case .workflows, .playbooks: "workflows"
         case .pipelines: "pipelines"
         case .documents: "documents"
+        case .portals: "portals"
         default: nil
         }
     }
