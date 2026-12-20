@@ -1,6 +1,7 @@
 import "server-only";
 import { ZodError } from "zod";
 import { db, verifiedUser } from "@/lib/supabase/server";
+import { MalformedAuthorizationError } from "@/lib/supabase/native-bearer";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@/lib/domain/types";
 import { after } from "next/server";
@@ -110,6 +111,7 @@ export function checkOrigin(request: NextRequest) {
   if (!allowed.has(origin)) throw new ApiError("Origine non autorisée.", 403);
 }
 export function fail(error: unknown) {
+  if (error instanceof MalformedAuthorizationError) error = new ApiError("Connexion requise.", 401);
   if (error instanceof AuthUnavailableError) error = new ApiError(error.message, 503);
   if (error instanceof ZodError)
     return NextResponse.json(

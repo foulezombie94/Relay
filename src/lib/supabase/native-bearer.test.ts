@@ -1,19 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { nativeUserBearer, presentedBearer } from "./native-bearer";
+import { authorizationState, nativeUserBearer } from "./native-bearer";
 
 const jwt = "aaa.bbb.ccc";
 
-describe("presentedBearer", () => {
-  it("treats a missing Authorization header as cookie mode", () => {
-    expect(presentedBearer(null)).toBeUndefined();
-    expect(presentedBearer(undefined)).toBeUndefined();
+describe("authorizationState", () => {
+  it("marks a missing Authorization header as absent so cookies stay allowed", () => {
+    expect(authorizationState(null)).toEqual({ status: "absent" });
+    expect(authorizationState(undefined)).toEqual({ status: "absent" });
   });
-  it("keeps any presented Authorization exclusive, including invalid Bearers", () => {
-    expect(presentedBearer(`Bearer ${jwt}`)).toBe(jwt);
-    expect(presentedBearer("Bearer not-a-jwt")).toBe("not-a-jwt");
-    expect(presentedBearer("Bearer zk_abc")).toBe("zk_abc");
-    expect(presentedBearer("Bearer")).toBe("");
-    expect(presentedBearer("Basic abc")).toBe("");
+  it("marks a correctly formed user Bearer as valid_format", () => {
+    expect(authorizationState(`Bearer ${jwt}`)).toEqual({ status: "valid_format", token: jwt });
+    expect(authorizationState(`bearer ${jwt}`)).toEqual({ status: "valid_format", token: jwt });
+  });
+  it("marks a present but incorrect Authorization header as malformed", () => {
+    for (const header of [
+      "",
+      "   ",
+      "Bearer",
+      "Bearer ",
+      "Bearer not-a-jwt",
+      "Bearer aaa.bbb",
+      "Bearer aaa..ccc",
+      "Bearer zk_abc",
+      "Bearer relay_zap_abc",
+      "Bearer zmc_a_abc",
+      "Basic abc",
+      `Bearer ${jwt} extra`,
+    ])
+      expect(authorizationState(header), header).toEqual({ status: "malformed" });
   });
 });
 

@@ -84,6 +84,13 @@ describe("authenticated API session boundaries", () => {
     });
   });
 
+  it("returns 401 for a malformed Authorization header without treating it as a server error", async () => {
+    const { MalformedAuthorizationError } = await import("@/lib/supabase/native-bearer");
+    const response = fail(new MalformedAuthorizationError());
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "Connexion requise." });
+  });
+
   it("does not downgrade a network failure to 401 on regular CRM operations", async () => {
     mocks.getUser.mockResolvedValue({
       data: { user: null },

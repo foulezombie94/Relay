@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MalformedAuthorizationError } from "./native-bearer";
 
 const request = vi.hoisted(() => ({
   authorization: null as string | null,
@@ -45,33 +46,33 @@ async function restAuthorization(authorization: string | null) {
   return { client, seen };
 }
 
-describe("native Bearer database identity", () => {
-  it("sends the user JWT to PostgREST so RLS runs as that user", async () => {
-    const { seen } = await restAuthorization(`Bearer ${jwt}`);
+describe("Authorization states", () => {
+  it("absent: keeps cookie sessions when no Authorization header is sent", async () => {
+    request.authorization = null;
+    await db();
+    expect(request.cookiesRead).toBe(1);
+  });
+
+  it("valid_format: sends the user JWT to PostgREST and requires getUser(token)", async () => {
+    const { client, seen } = await restAuthorization(`Bearer ${jwt}`);
     expect(request.cookiesRead).toBe(0);
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every((value) => value === `Bearer ${jwt}`)).toBe(true);
     expect(seen.some((value) => value.includes(publishable))).toBe(false);
-  });
-
-  it("never falls back to cookies when the Bearer is invalid", async () => {
-    const { client, seen } = await restAuthorization("Bearer not-a-jwt");
-    expect(request.cookiesRead).toBe(0);
-    expect(seen.every((value) => value === "Bearer not-a-jwt")).toBe(true);
-    const getUser = vi.spyOn(client.auth, "getUser");
+    const getUser = vi.spyOn(client.auth, "getUser").mockResolvedValue({
+      data: { user: null },
+      error: null,
+    } as never);
     await verifiedUser(client);
-    expect(getUser).toHaveBeenCalledWith("not-a-jwt");
+    expect(getUser).toHaveBeenCalledWith(jwt);
   });
 
-  it("never falls back to cookies when Authorization is present but unusable", async () => {
-    const { seen } = await restAuthorization("Basic abc");
-    expect(request.cookiesRead).toBe(0);
-    expect(seen.every((value) => value === "Bearer invalid")).toBe(true);
-  });
-
-  it("keeps cookie sessions when no Authorization header is sent", async () => {
-    request.authorization = null;
-    await db();
-    expect(request.cookiesRead).toBe(1);
+  it("malformed: returns 401 and never falls back to cookies", async () => {
+    for (const header of ["Bearer not-a-jwt", "Basic abc", "Bearer", ""]) {
+      request.authorization = header;
+      request.cookiesRead = 0;
+      await expect(db(), header).rejects.toBeInstanceOf(MalformedAuthorizationError);
+      expect(request.cookiesRead, header).toBe(0);
+    }
   });
 });

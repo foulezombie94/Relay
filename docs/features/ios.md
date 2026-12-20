@@ -4,7 +4,7 @@ Application native SwiftUI dans [`ios/`](../../ios). Elle réutilise le backend 
 
 ## Authentification
 
-Le web conserve les cookies. L’iPhone envoie `Authorization: Bearer <access_token>`. `src/lib/supabase/server.ts` lie le client PostgREST à ce JWT pour que RLS s’applique à l’utilisateur. Un Bearer présenté, même invalide, n’est jamais remplacé par les cookies. `context()` revérifie `getUser(token)`, la MFA et le membership.
+Le web conserve les cookies. L’iPhone envoie `Authorization: Bearer <access_token>`. `src/lib/supabase/server.ts` distingue trois états : header absent → cookies ; Bearer JWT bien formé → `getUser(token)` obligatoire et PostgREST lié à ce JWT pour RLS ; header présent mais incorrect → HTTP 401. Un `Authorization` invalide n’est jamais remplacé par les cookies. `context()` revérifie ensuite la MFA et le membership.
 
 La clé embarquée est la clé publishable déjà exposée par le client web. Aucune clé secrète serveur n’est dans l’app.
 

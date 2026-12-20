@@ -5,22 +5,29 @@ import { cookies, headers } from "next/headers";
 import { sessionCookieOptions } from "./session";
 import { getSupabaseConfig } from "./config";
 import { supabaseFetch } from "./fetch";
-import { presentedBearer } from "./native-bearer";
+import {
+  authorizationState,
+  MalformedAuthorizationError,
+  type AuthorizationState,
+} from "./native-bearer";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export async function readPresentedBearer() {
+export { MalformedAuthorizationError };
+
+export async function readAuthorizationState(): Promise<AuthorizationState> {
   try {
-    return presentedBearer((await headers()).get("authorization"));
+    return authorizationState((await headers()).get("authorization"));
   } catch {
     /* Build-time evaluation has no request headers. */
-    return undefined;
+    return { status: "absent" };
   }
 }
 
-/** Cookie sessions use getUser(); a presented Bearer is validated with getUser(token) only. */
+/** Cookie sessions use getUser(); a valid Bearer format requires getUser(token). */
 export async function verifiedUser(client: SupabaseClient) {
-  const bearer = await readPresentedBearer();
-  if (bearer !== undefined) return client.auth.getUser(bearer || "invalid");
+  const state = await readAuthorizationState();
+  if (state.status === "malformed") throw new MalformedAuthorizationError();
+  if (state.status === "valid_format") return client.auth.getUser(state.token);
   return client.auth.getUser();
 }
 
@@ -36,14 +43,13 @@ function userJwtFetch(token: string, publishableKey: string): typeof fetch {
 
 export async function db() {
   const config = getSupabaseConfig();
-  const bearer = await readPresentedBearer();
-  // A presented Authorization header never falls back to cookies or another identity.
-  if (bearer !== undefined) {
-    const token = bearer || "invalid";
+  const state = await readAuthorizationState();
+  if (state.status === "malformed") throw new MalformedAuthorizationError();
+  if (state.status === "valid_format") {
     return createClient(config.url, config.key, {
       global: {
-        fetch: userJwtFetch(token, config.key),
-        headers: { Authorization: `Bearer ${token}` },
+        fetch: userJwtFetch(state.token, config.key),
+        headers: { Authorization: `Bearer ${state.token}` },
       },
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
