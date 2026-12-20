@@ -11,12 +11,6 @@ private struct ChatTurn: Identifiable, Equatable {
     var failed: Bool
 }
 
-private struct AskStarter: Identifiable {
-    var id: String { label }
-    var label: String
-    var prompt: String
-}
-
 struct AssistantView: View {
     let workspace: Workspace
     var onSwitchWorkspace: () -> Void = {}
@@ -48,13 +42,6 @@ struct AssistantView: View {
     @State private var dictationBase = ""
     @State private var dictationError: String?
     @FocusState private var composerFocused: Bool
-
-    private let starters: [AskStarter] = [
-        .init(label: "Préparer un rendez-vous", prompt: "Prépare mon prochain rendez-vous à partir des notes, réunions et engagements accessibles. Donne le contexte, les questions à poser et les points à vérifier. Cite les sources et reste en lecture seule."),
-        .init(label: "Faire le point client", prompt: "Aide-moi à faire le point sur un client : informations documentées, échanges récents, engagements et prochaines étapes à envisager. Cite les sources et reste en lecture seule."),
-        .init(label: "Analyser mon pipeline", prompt: "Analyse mon pipeline commercial accessible : opportunités, étapes, échéances et points de vigilance. Cite les sources, sépare les devises, indique les limites des données et reste en lecture seule."),
-        .init(label: "Résumer mes échanges", prompt: "Résume mes échanges récents accessibles, les décisions et les engagements à vérifier. Cite les sources, précise les incertitudes et reste en lecture seule."),
-    ]
 
     var body: some View {
         GeometryReader { geo in
@@ -175,12 +162,9 @@ struct AssistantView: View {
                     }
                 }
                 composer
-                if turns.isEmpty && input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    starterRow
-                }
             }
         }
-        .padding(.bottom, historyOpen || settingsOpen || composerFocused ? 0 : 54)
+        .padding(.bottom, historyOpen || settingsOpen || composerFocused ? 0 : 28)
         .background(RelayTheme.surface(scheme).ignoresSafeArea())
         .relayNavigationBar(activeBot == nil ? "Ask Relay" : "")
         .toolbar {
@@ -247,31 +231,6 @@ struct AssistantView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 28)
-    }
-
-    private var starterRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(starters) { starter in
-                    Button {
-                        input = starter.prompt
-                        send()
-                    } label: {
-                        Text(starter.label)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(RelayTheme.ink(scheme))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(RelayTheme.surfaceSoft(scheme))
-                            .clipShape(Capsule())
-                    }
-                    .disabled(busy)
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .padding(.top, 8)
-        .padding(.bottom, 6)
     }
 
     @ViewBuilder
