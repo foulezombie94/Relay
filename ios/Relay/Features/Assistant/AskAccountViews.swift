@@ -38,7 +38,7 @@ struct AskAccountPopup: View {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.white)
                     .frame(width: 18)
                 Text(initial)
                     .font(.body.weight(.semibold))
@@ -49,11 +49,11 @@ struct AskAccountPopup: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.white)
                         .lineLimit(2)
                     Text(email)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.white.opacity(0.62))
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -118,11 +118,11 @@ private struct AskLiquidGlassPopup: ViewModifier {
         Group {
             if #available(iOS 26.0, *) {
                 content
-                    .glassEffect(.regular.tint(Color.black.opacity(0.84)), in: shape)
+                    .background(Color(white: 0.13).opacity(0.94), in: shape)
+                    .glassEffect(.regular.tint(Color(white: 0.16).opacity(0.35)), in: shape)
             } else {
                 content
-                    .background(.ultraThinMaterial, in: shape)
-                    .background(Color.black.opacity(0.55), in: shape)
+                    .background(Color(white: 0.13).opacity(0.96), in: shape)
             }
         }
         .overlay {
