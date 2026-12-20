@@ -25,6 +25,7 @@ struct ResourceListView: View {
                 }
             }
         }
+        .background(Color(.systemGroupedBackground))
         .relayNavigationBar(destination.title)
         .toolbar {
             if destination.resource != nil && destination != .documents && destination != .portals {

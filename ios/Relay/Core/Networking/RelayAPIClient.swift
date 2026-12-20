@@ -110,7 +110,11 @@ actor RelayAPIClient {
         try await get("/api/\(workspace)/assistant")
     }
 
-    func ask(workspace: String, message: String, conversationId: String?, onEvent: @escaping @Sendable (AssistantEvent) -> Void) async throws {
+    func assistantConversation(workspace: String, id: String) async throws -> AssistantConversationDetail {
+        try await get("/api/\(workspace)/assistant", query: [URLQueryItem(name: "id", value: id)])
+    }
+
+    func ask(workspace: String, message: String, conversationId: String?, onEvent: @escaping @MainActor (AssistantEvent) -> Void) async throws {
         var request = try await authorizedRequest(path: "/api/\(workspace)/assistant", method: "POST")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         var payload: [String: JSONValue] = [
@@ -128,7 +132,7 @@ actor RelayAPIClient {
         for try await line in bytes.lines {
             guard let data = line.data(using: .utf8), !line.isEmpty else { continue }
             if let event = try? JSONDecoder().decode(AssistantEvent.self, from: data) {
-                onEvent(event)
+                await onEvent(event)
             }
         }
     }
