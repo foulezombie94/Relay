@@ -318,9 +318,8 @@ struct AssistantView: View {
                     if !sidebarSearching { sidebarSearch = "" }
                 }
                 Spacer()
-                sidebarIconButton("square.and.pencil", label: "Nouvelle discussion") {
+                sidebarIconButton("line.3.horizontal", label: "Menu") {
                     closeSidebar()
-                    newChat()
                 }
             }
             .padding(.horizontal, 18)
@@ -372,26 +371,27 @@ struct AssistantView: View {
                     accountMenuOpen.toggle()
                 } label: {
                     Text(accountInitial)
-                        .font(.body.weight(.semibold))
                         .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(RelayTheme.accent)
-                        .clipShape(Circle())
+                        .frame(width: 44, height: 44)
+                        .background(.blue, in: Circle())
                 }
                 .accessibilityLabel("Compte")
+                sidebarIconButton("sparkles", label: "Ask Relay") {
+                    closeSidebar()
+                    newChat()
+                }
                 Spacer()
                 Button {
                     closeSidebar()
                     newChat()
                 } label: {
-                    Label("Ask Relay", systemImage: "square.and.pencil")
-                        .font(.body.weight(.semibold))
+                    Label("Chat", systemImage: "square.and.pencil")
                         .foregroundStyle(.black)
-                        .padding(.horizontal, 16)
-                        .frame(height: 44)
-                        .background(Color.white)
-                        .clipShape(Capsule())
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(.white, in: Capsule())
                 }
+                .accessibilityLabel("Chat")
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
@@ -404,11 +404,9 @@ struct AssistantView: View {
     private func sidebarIconButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.body.weight(.medium))
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(Color.white.opacity(0.08))
-                .clipShape(Circle())
+                .frame(width: 44, height: 44)
+                .background(.ultraThinMaterial, in: Circle())
         }
         .accessibilityLabel(label)
     }
