@@ -47,6 +47,32 @@ final class AuthService: ObservableObject {
         try await refreshMFAState()
     }
 
+    func mfaFactors() async throws -> [(id: String, verified: Bool)] {
+        let factors = try await client.auth.mfa.listFactors()
+        return factors.totp.map { ($0.id, $0.status == .verified) }
+    }
+
+    func startMFAEnrollment() async throws -> (id: String, secret: String) {
+        let response = try await client.auth.mfa.enroll(params: .totp(issuer: "Relay", friendlyName: "Relay iPhone"))
+        guard let secret = response.totp?.secret, !secret.isEmpty else {
+            throw RelayAPIError.message("Le secret de double authentification est indisponible.", 500)
+        }
+        return (response.id, secret)
+    }
+
+    func confirmMFAEnrollment(factorId: String, code: String) async throws {
+        let challenge = try await client.auth.mfa.challenge(params: .init(factorId: factorId))
+        session = try await client.auth.mfa.verify(
+            params: .init(factorId: factorId, challengeId: challenge.id, code: code.trimmingCharacters(in: .whitespacesAndNewlines))
+        )
+        try await refreshMFAState()
+    }
+
+    func removeMFA(factorId: String) async throws {
+        try await client.auth.mfa.unenroll(params: .init(factorId: factorId))
+        try await refreshMFAState()
+    }
+
     func resetPassword(email: String) async throws {
         try await client.auth.resetPasswordForEmail(email.trimmingCharacters(in: .whitespacesAndNewlines))
     }

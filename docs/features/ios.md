@@ -26,6 +26,8 @@ Puis compiler le schéma Relay sur un simulateur iPhone.
 
 L’onglet Plus ouvre des écrans natifs pour À traiter, Notes, Engagements, Réalisation, Contradictions, Réunions, Messages, Séquences, Documents, Qualité des données, Skills, Corbeille, Automatisations, Modèles, Rapports, Portails, Intégrations, Recherche, Notifications, Pipelines et Paramètres.
 
+Les Paramètres reprennent les sections du web : Profil, Apparence, Emails et calendriers, Intelligence des réunions, Sécurité, Notifications, Ask Relay, Général, Membres et accès, Objets et champs, Utilisation, Facturation, Intégrations, Développeurs et Historique d’activité. Chaque écran lit et écrit les mêmes API authentifiées. Les modifications d’espace, de membres, de champs, de clés et de facturation restent réservées aux administrateurs, et le serveur revérifie le rôle. Une clé API ou un lien d’invitation n’est affiché qu’au moment de sa création.
+
 ## Limites actuelles
 
 - Pas d’APNs : le backend n’a que des notifications in-app.

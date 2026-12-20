@@ -34,6 +34,7 @@
 		C97A25C354C7EF831478ED6E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65379796B09A77E2192F9525 /* RootView.swift */; };
 		C9C3B840CA97520CA05EBE05 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86950B226A5AAF7358E626C2 /* SearchView.swift */; };
 		D241B0140DB8F880E5CEE667 /* RelayConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A0B68B264652074522446B /* RelayConfig.swift */; };
+		E1E165F8803522ED126E3966 /* AskSettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16543EA9958F8C361CE2BA73 /* AskSettingsPages.swift */; };
 		EB9D96ECE1905FEE7B866957 /* AskCreateBotSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06FF9E4FA4607DF4A6131DCC /* AskCreateBotSheet.swift */; };
 		F791DBFE403DE35B50742CE5 /* RecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C098803EA2FAD645BF35562B /* RecordDetailView.swift */; };
 		FD18D0EC1556490F795E8CCE /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FAB10B067EA8164B256CC89 /* AppDependencies.swift */; };
@@ -61,6 +62,7 @@
 		0BECACDB87E8D791BA81BE7B /* ResourceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceListView.swift; sourceTree = "<group>"; };
 		0EFDB52FA32FA2118C8C6A03 /* RelayTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayTheme.swift; sourceTree = "<group>"; };
 		0FAB10B067EA8164B256CC89 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		16543EA9958F8C361CE2BA73 /* AskSettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskSettingsPages.swift; sourceTree = "<group>"; };
 		19869090627E21F2EF24C23D /* RelayAPIErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayAPIErrorTests.swift; sourceTree = "<group>"; };
 		1DD92173F8BF799C126B4029 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		359767A5465051721E7F2076 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -202,6 +204,7 @@
 		8E19EBFC0B4A4DFCADB74E58 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				16543EA9958F8C361CE2BA73 /* AskSettingsPages.swift */,
 				41A6FF40C8AB124553F4A58E /* MoreView.swift */,
 			);
 			path = Settings;
@@ -437,6 +440,7 @@
 				05E2175A470004A74A0FEF07 /* AskBot.swift in Sources */,
 				EB9D96ECE1905FEE7B866957 /* AskCreateBotSheet.swift in Sources */,
 				6733E738CC508AA2AEC6E53F /* AskDictation.swift in Sources */,
+				E1E165F8803522ED126E3966 /* AskSettingsPages.swift in Sources */,
 				85DFD0F29DFF7BDD9E6BA6F5 /* AssistantView.swift in Sources */,
 				13FBC23AEFA68BADF01B2214 /* AuthService.swift in Sources */,
 				4F135B6ABF6FE8C82AFB186B /* CRMHubView.swift in Sources */,

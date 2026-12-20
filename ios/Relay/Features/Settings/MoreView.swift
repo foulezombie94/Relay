@@ -52,7 +52,7 @@ struct MoreView: View {
         case .search:
             SearchView(workspace: workspace)
         case .settings:
-            SettingsView(workspace: workspace)
+            AskSettingsFromMore(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace)
         case .priorities:
             PrioritiesView(workspace: workspace)
         case .reports:
@@ -73,6 +73,18 @@ struct MoreView: View {
             ResourceListView(workspace: workspace, destination: .documents)
         default:
             ResourceListView(workspace: workspace, destination: destination)
+        }
+    }
+}
+
+private struct AskSettingsFromMore: View {
+    let workspace: Workspace
+    var onSwitchWorkspace: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        AskSettingsSheet(workspace: workspace, onSwitchWorkspace: onSwitchWorkspace) {
+            dismiss()
         }
     }
 }

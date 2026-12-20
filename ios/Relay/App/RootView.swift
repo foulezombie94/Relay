@@ -36,6 +36,9 @@ struct RootView: View {
         .onChange(of: auth.mfaRequired) { _, _ in
             Task { await bootstrap() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .relayWorkspaceUpdated)) { _ in
+            Task { await refreshSelectedWorkspace() }
+        }
     }
 
     private func bootstrap() async {
@@ -55,5 +58,15 @@ struct RootView: View {
             self.error = error.localizedDescription
         }
         loading = false
+    }
+
+    private func refreshSelectedWorkspace() async {
+        guard auth.isSignedIn, let current = selected else { return }
+        guard let list = try? await deps.api.workspaces() else { return }
+        workspaces = list.data
+        blocked = list.mfa_blocked ?? []
+        if let updated = list.data.first(where: { $0.id == current.id }) {
+            selected = updated
+        }
     }
 }
