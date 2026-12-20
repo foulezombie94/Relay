@@ -368,25 +368,26 @@ struct AssistantView: View {
                 .padding(.top, 22)
                 .padding(.bottom, 16)
             }
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .center, spacing: 12) {
                 AskProfileAvatarButton(initial: accountInitial) {
                     accountMenuOpen.toggle()
                 }
+                Spacer(minLength: 12)
                 Button {
                     closeSidebar()
                     newChat()
                 } label: {
                     Label("Chat", systemImage: "square.and.pencil")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.black)
-                        .frame(width: 178, height: 54)
+                        .padding(.horizontal, 14)
+                        .frame(height: 44)
                         .background(Color.white)
                         .clipShape(Capsule())
                 }
                 .accessibilityLabel("Chat")
-                Spacer(minLength: 0)
             }
-            .frame(height: 54)
+            .frame(height: 49)
             .padding(.horizontal, 18)
             .padding(.top, 8)
             .padding(.bottom, 10)

@@ -10,7 +10,7 @@ La clé embarquée est la clé publishable déjà exposée par le client web. Au
 
 L’écran de connexion iOS reprend les textes du web (`Heureux de vous retrouver`) avec un formulaire groupé, l’AutoFill du trousseau, l’affichage du mot de passe et le même accent `#2783de`.
 
-Ask Relay suit la conversation web et le fil d’un chat iPhone : suggestions au-dessus du compositeur, bulle utilisateur, réponse sans cadre, ligne `Réflexion` puis `Réfléchi pendant N s`, et bouton d’arrêt pendant la réponse. Le menu ouvre une sidebar sombre avec les onglets Relay, la recherche et les discussions récentes. Le logo du compte, en Liquid Glass, ouvre le menu du compte ; Paramètres ouvre l’écran de réglages. L’avatar et le bouton Chat sont sur la même ligne en bas de la sidebar.
+Ask Relay suit la conversation web et le fil d’un chat iPhone : suggestions au-dessus du compositeur, bulle utilisateur, réponse sans cadre, ligne `Réflexion` puis `Réfléchi pendant N s`, et bouton d’arrêt pendant la réponse. Le menu ouvre une sidebar sombre avec les onglets Relay, la recherche et les discussions récentes. Le logo du compte, en Liquid Glass, ouvre le menu du compte ; Paramètres ouvre l’écran de réglages. L’avatar et le bouton Chat sont sur la même ligne en bas de la sidebar. Le bouton Chat est compact et placé à droite.
 
 ## Lancer
 
