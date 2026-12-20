@@ -19,16 +19,25 @@ struct DashboardView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(tasks.prefix(8)) { task in
-                    RelayListRow(title: task.headline, subtitle: "Tâche", trailing: task.status)
+                    NavigationLink {
+                        ResourceDetailView(workspace: workspace, destination: .tasks, row: task)
+                    } label: {
+                        RelayListRow(title: task.headline, subtitle: "Tâche", trailing: task.status)
+                    }
                 }
                 ForEach(commitments.prefix(8)) { item in
-                    RelayListRow(title: item.headline, subtitle: "Engagement", trailing: item.status)
+                    NavigationLink {
+                        ResourceDetailView(workspace: workspace, destination: .commitments, row: item)
+                    } label: {
+                        RelayListRow(title: item.headline, subtitle: "Engagement", trailing: item.status)
+                    }
                 }
             }
             Section {
+                NavigationLink("À traiter") { PrioritiesView(workspace: workspace) }
+                NavigationLink("Rapports") { ReportsView(workspace: workspace) }
                 NavigationLink("Recherche") { SearchView(workspace: workspace) }
                 NavigationLink("Notifications") { NotificationsView(workspace: workspace) }
-                NavigationLink("À traiter") { ResourceListView(workspace: workspace, destination: .tasks) }
             }
         }
         .relayNavigationBar("Dashboard")

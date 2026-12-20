@@ -18,8 +18,12 @@ open Relay.xcodeproj
 
 Puis compiler le schéma Relay sur un simulateur iPhone.
 
+## Pages
+
+L’onglet Plus ouvre des écrans natifs pour À traiter, Notes, Engagements, Réalisation, Contradictions, Réunions, Messages, Séquences, Documents, Qualité des données, Skills, Corbeille, Automatisations, Modèles, Rapports, Portails, Intégrations, Recherche, Notifications, Pipelines et Paramètres.
+
 ## Limites actuelles
 
 - Pas d’APNs : le backend n’a que des notifications in-app.
-- Les canvas d’automatisation, le constructeur de rapports et certaines intégrations OAuth restent plus complets sur le web ; l’iOS lit les mêmes API.
+- Les canvas d’automatisation, le constructeur de rapports et la connexion OAuth restent plus complets sur le web ; l’iOS lit les mêmes API.
 - Un compte Relay réel est nécessaire pour charger les fiches de production.

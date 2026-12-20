@@ -27,7 +27,7 @@ struct ResourceListView: View {
         }
         .relayNavigationBar(destination.title)
         .toolbar {
-            if destination.resource != nil && destination != .documents {
+            if destination.resource != nil && destination != .documents && destination != .portals {
                 ToolbarItem(placement: .topBarTrailing) { Button("Créer") { creating = true } }
             }
         }
@@ -105,10 +105,30 @@ struct ResourceDetailView: View {
                     Task { await completeCommitment() }
                 }
             }
+            if destination == .tasks, row.status != "done" {
+                RelayButton(title: "Marquer terminée") {
+                    Task { await completeTask() }
+                }
+            }
             if !message.isEmpty { Text(message).font(.footnote) }
         }
         .relayNavigationBar(destination.title)
         .onAppear { evidence = row.evidence ?? "" }
+    }
+
+    private func completeTask() async {
+        do {
+            _ = try await deps.api.patch(
+                workspace: workspace.id,
+                resource: "tasks",
+                id: row.id,
+                version: row.version,
+                values: ["status": .string("done")]
+            )
+            message = "Tâche mise à jour."
+        } catch {
+            message = error.localizedDescription
+        }
     }
 
     private func completeCommitment() async {

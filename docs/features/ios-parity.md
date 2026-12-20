@@ -18,7 +18,7 @@ Les API CRM authentifiées utilisaient uniquement les cookies. Un adaptateur Bea
 - Listes Personnes / Entreprises / Opportunités / objets personnalisés, création et fiche.
 - Pipelines en colonnes à partir des étapes réellement présentes sur les opportunités.
 - Tâches, notes, engagements (preuve exigée avant `done`), contradictions, réalisation, réunions, messages, séquences, documents, listes.
-- Recherche, notifications in-app, dashboard / priorités.
+- Recherche, notifications in-app, dashboard, priorités, rapports, skills, corbeille, qualité des données, intégrations, portails, automatisations, équipe.
 - Ask Relay en NDJSON sur `/api/[workspace]/assistant`.
 - Cache SwiftData et indication hors ligne.
 - Deep link `relay://`.
@@ -28,7 +28,6 @@ Les API CRM authentifiées utilisaient uniquement les cookies. Un adaptateur Bea
 - APNs : aucune infrastructure push dans le backend.
 - Canvas d’automatisation, éditeur de rapports, OAuth Gmail/Outlook, facturation Stripe, MCP : lecture ou accès, pas la parité complète du web.
 - File d’écritures hors ligne : cache de lecture présent ; les mutations hors ligne ne sont pas toutes rejouées.
-- La production Vercel n’a pas encore l’adaptateur Bearer : les appels CRM authentifiés depuis l’iPhone nécessitent le déploiement de cette branche.
 - Aucun compte de test n’était disponible pour charger des fiches CRM réelles.
 
 ## Backend
