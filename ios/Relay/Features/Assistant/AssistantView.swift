@@ -368,11 +368,10 @@ struct AssistantView: View {
                 .padding(.top, 22)
                 .padding(.bottom, 16)
             }
-            HStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 16) {
                 AskProfileAvatarButton(initial: accountInitial) {
                     accountMenuOpen.toggle()
                 }
-                Spacer()
                 Button {
                     closeSidebar()
                     newChat()
@@ -385,7 +384,9 @@ struct AssistantView: View {
                         .clipShape(Capsule())
                 }
                 .accessibilityLabel("Chat")
+                Spacer(minLength: 0)
             }
+            .frame(height: 54)
             .padding(.horizontal, 18)
             .padding(.top, 8)
             .padding(.bottom, 10)
