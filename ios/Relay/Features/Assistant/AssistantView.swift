@@ -50,7 +50,7 @@ struct AssistantView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let drawer = min(geo.size.width * 0.84, 340)
+            let drawer = min(geo.size.width * 0.88, 360)
             ZStack(alignment: .leading) {
                 chat
                     .frame(width: geo.size.width, height: geo.size.height)
@@ -327,15 +327,16 @@ struct AssistantView: View {
             .padding(.top, 8)
             if sidebarSearching {
                 TextField("Rechercher", text: $sidebarSearch)
+                    .font(.system(size: 20))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .frame(height: 42)
+                    .padding(.horizontal, 16)
+                    .frame(height: 48)
                     .background(Color.white.opacity(0.08))
                     .clipShape(Capsule())
                     .padding(.horizontal, 18)
                     .padding(.top, 14)
             }
-            ScrollView(showsIndicators: false) {
+            ScrollView(showsIndicators: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     sidebarTab("Accueil", icon: "square.grid.2x2", tab: "home")
                     sidebarTab("CRM", icon: "person.2", tab: "crm")
@@ -344,10 +345,10 @@ struct AssistantView: View {
                     sidebarTab("Plus", icon: "ellipsis", tab: "more")
                     if filteredConversations.isEmpty {
                         Text("Aucune discussion")
-                            .font(.body)
+                            .font(.system(size: 20))
                             .foregroundStyle(Color.white.opacity(0.45))
-                            .padding(.horizontal, 20)
-                            .padding(.top, 22)
+                            .padding(.horizontal, 22)
+                            .padding(.top, 26)
                     }
                     ForEach(filteredConversations) { conversation in
                         Button {
@@ -355,26 +356,26 @@ struct AssistantView: View {
                             Task { await openConversation(conversation.id) }
                         } label: {
                             Text(conversation.title ?? "Discussion")
-                                .font(.body)
+                                .font(.system(size: 20))
                                 .lineLimit(1)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 13)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 16)
                         }
                     }
                 }
-                .padding(.top, 18)
-                .padding(.bottom, 12)
+                .padding(.top, 22)
+                .padding(.bottom, 16)
             }
             HStack(spacing: 12) {
                 Button {
                     accountMenuOpen.toggle()
                 } label: {
                     Text(accountInitial)
-                        .font(.body.weight(.semibold))
+                        .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
+                        .frame(width: 46, height: 46)
                         .background(RelayTheme.accent)
                         .clipShape(Circle())
                 }
@@ -385,10 +386,10 @@ struct AssistantView: View {
                     newChat()
                 } label: {
                     Label("Ask Relay", systemImage: "square.and.pencil")
-                        .font(.body.weight(.semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(.black)
-                        .padding(.horizontal, 16)
-                        .frame(height: 44)
+                        .padding(.horizontal, 18)
+                        .frame(height: 48)
                         .background(Color.white)
                         .clipShape(Capsule())
                 }
@@ -404,9 +405,9 @@ struct AssistantView: View {
     private func sidebarIconButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.body.weight(.medium))
+                .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
+                .frame(width: 46, height: 46)
                 .background(Color.white.opacity(0.08))
                 .clipShape(Circle())
         }
@@ -418,17 +419,17 @@ struct AssistantView: View {
             closeSidebar()
             NotificationCenter.default.post(name: .relaySelectTab, object: tab)
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: 16) {
                 Image(systemName: icon)
-                    .font(.body)
-                    .frame(width: 24)
+                    .font(.system(size: 22))
+                    .frame(width: 28)
                 Text(title)
-                    .font(.body)
+                    .font(.system(size: 22))
                 Spacer()
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 13)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 15)
         }
     }
 
